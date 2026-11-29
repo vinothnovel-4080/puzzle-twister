@@ -18,6 +18,8 @@ on:
       - psych_samples.py
       - "brainbites/*.mp4"
       - "brainbites/*.jpg"
+      - "site_static/**"
+      - "brand/*.png"
       - .github/workflows/build-reels.yml
 
 permissions:
@@ -133,6 +135,8 @@ jobs:
           cp -r out/day_* site/slides/
           cp out/covers/*.jpg site/covers/
           [ -d brainbites ] && { mkdir -p site/brainbites; cp brainbites/*.mp4 brainbites/*.jpg site/brainbites/; } || true
+          cp -r site_static/. site/ 2>/dev/null || true
+          mkdir -p site/brand && cp brand/*.png site/brand/ 2>/dev/null || true
           cp "$REELS_TMP"/v2_day*_end.png "$REELS_TMP"/v2_day*_reveal.png site/previews/ || true
           test "$(ls site/covers/*.jpg | wc -l)" -eq 11
           {
