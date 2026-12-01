@@ -52,6 +52,9 @@
     {"id": 48, "day": 16, "slot": 3, "kind": "riddle", "question": "What runs but never walks?", "choices": ["Water", "A car", "A clock"], "answer_letter": "A"},
     {"id": 49, "day": 17, "slot": 1, "kind": "emoji_word", "emojis": ["🥚", "🌱"], "caption_emojis": "🥚 + 🌱", "answer": "EGGPLANT"},
     {"id": 50, "day": 17, "slot": 2, "kind": "math", "expr": "5 + 25 ÷ 5 × 10 = ?", "choices": ["57", "60", "55"], "answer_letter": "C"},
-    {"id": 51, "day": 17, "slot": 3, "kind": "riddle", "question": "What has a neck but no head?", "choices": ["A shirt", "A bottle", "A guitar"], "answer_letter": "B"}
+    {"id": 51, "day": 17, "slot": 3, "kind": "riddle", "question": "What has a neck but no head?", "choices": ["A shirt", "A bottle", "A guitar"], "answer_letter": "B"},
+    {"id": 52, "day": 18, "slot": 1, "kind": "odd_grid", "base": "😢", "odd": "😥", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 5, "odd_col": 5},
+    {"id": 53, "day": 18, "slot": 2, "kind": "memory", "grid": ["🎈", "⚽", "🍕", "🎸", "🍩", "🎁", "🌙", "🐸", "🐝"], "question": "Which emoji was in the BOTTOM-RIGHT corner?", "choices": ["🎸", "🍩", "🐝"], "answer_letter": "C"},
+    {"id": 54, "day": 18, "slot": 3, "kind": "riddle", "question": "What can you break without touching it?", "choices": ["A promise", "A record", "Glass"], "answer_letter": "A"}
   ]
 }
