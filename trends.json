@@ -58,6 +58,9 @@
     {"id": 54, "day": 18, "slot": 3, "kind": "riddle", "question": "What can you break without touching it?", "choices": ["A promise", "A record", "Glass"], "answer_letter": "A"},
     {"id": 55, "day": 19, "slot": 1, "kind": "count_emoji", "cells": ["🐶", "🐺", "🦊", "🐺", "🐺", "🐺", "🐺", "🐶", "🦊", "🐺", "🐺", "🦊", "🐺", "🐶", "🐺", "🦊", "🐶", "🦊", "🦊", "🐶", "🐺", "🐶", "🦊", "🦊", "🦊", "🐶", "🐶", "🦊", "🐺", "🦊", "🦊", "🦊", "🐶", "🦊", "🦊", "🦊", "🐶", "🐺", "🦊", "🐺", "🦊", "🦊"], "count": 10, "target": "dogs", "target_emoji": "🐶"},
     {"id": 56, "day": 19, "slot": 2, "kind": "math", "expr": "5 + 12 × 5 = ?", "choices": ["85", "68", "65"], "answer_letter": "C"},
-    {"id": 57, "day": 19, "slot": 3, "kind": "riddle", "question": "Which word is spelled wrong in every dictionary?", "choices": ["Wrong", "Dictionary", "Spelled"], "answer_letter": "A"}
+    {"id": 57, "day": 19, "slot": 3, "kind": "riddle", "question": "Which word is spelled wrong in every dictionary?", "choices": ["Wrong", "Dictionary", "Spelled"], "answer_letter": "A"},
+    {"id": 58, "day": 20, "slot": 1, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 6, "odd_col": 7},
+    {"id": 59, "day": 20, "slot": 2, "kind": "memory", "grid": ["🐸", "🍎", "🍕", "🌈", "🚀", "🚗", "🍦", "🐶", "🌙"], "question": "Which emoji was in the CENTRE?", "choices": ["🍕", "🌙", "🚀"], "answer_letter": "C"},
+    {"id": 60, "day": 20, "slot": 3, "kind": "riddle", "question": "What travels around the world but stays in a corner?", "choices": ["A stamp", "A spider", "A map"], "answer_letter": "A"}
   ]
 }
