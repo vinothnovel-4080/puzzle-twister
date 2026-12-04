@@ -61,6 +61,9 @@
     {"id": 57, "day": 19, "slot": 3, "kind": "riddle", "question": "Which word is spelled wrong in every dictionary?", "choices": ["Wrong", "Dictionary", "Spelled"], "answer_letter": "A"},
     {"id": 58, "day": 20, "slot": 1, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 6, "odd_col": 7},
     {"id": 59, "day": 20, "slot": 2, "kind": "memory", "grid": ["🐸", "🍎", "🍕", "🌈", "🚀", "🚗", "🍦", "🐶", "🌙"], "question": "Which emoji was in the CENTRE?", "choices": ["🍕", "🌙", "🚀"], "answer_letter": "C"},
-    {"id": 60, "day": 20, "slot": 3, "kind": "riddle", "question": "What travels around the world but stays in a corner?", "choices": ["A stamp", "A spider", "A map"], "answer_letter": "A"}
+    {"id": 60, "day": 20, "slot": 3, "kind": "riddle", "question": "What travels around the world but stays in a corner?", "choices": ["A stamp", "A spider", "A map"], "answer_letter": "A"},
+    {"id": 61, "day": 21, "slot": 1, "kind": "spot_diff", "left": ["🚓", "🚌", "🚗", "🚕", "🚕", "🚕", "🚒", "🚒", "🚗", "🚌", "🚓", "🚒", "🚑", "🚒", "🚑", "🚓"], "right": ["🚕", "🚌", "🚓", "🚕", "🚌", "🚕", "🚒", "🚒", "🚗", "🚌", "🚓", "🚓", "🚓", "🚒", "🚑", "🚓"], "diffs": 5},
+    {"id": 62, "day": 21, "slot": 2, "kind": "math", "expr": "4 + 2 × 7 = ?", "choices": ["21", "42", "18"], "answer_letter": "C"},
+    {"id": 63, "day": 21, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 5, 7, 10, 14, ...", "choices": ["19", "18", "20"], "answer_letter": "A"}
   ]
 }
