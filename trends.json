@@ -64,6 +64,9 @@
     {"id": 60, "day": 20, "slot": 3, "kind": "riddle", "question": "What travels around the world but stays in a corner?", "choices": ["A stamp", "A spider", "A map"], "answer_letter": "A"},
     {"id": 61, "day": 21, "slot": 1, "kind": "spot_diff", "left": ["🚓", "🚌", "🚗", "🚕", "🚕", "🚕", "🚒", "🚒", "🚗", "🚌", "🚓", "🚒", "🚑", "🚒", "🚑", "🚓"], "right": ["🚕", "🚌", "🚓", "🚕", "🚌", "🚕", "🚒", "🚒", "🚗", "🚌", "🚓", "🚓", "🚓", "🚒", "🚑", "🚓"], "diffs": 5},
     {"id": 62, "day": 21, "slot": 2, "kind": "math", "expr": "4 + 2 × 7 = ?", "choices": ["21", "42", "18"], "answer_letter": "C"},
-    {"id": 63, "day": 21, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 5, 7, 10, 14, ...", "choices": ["19", "18", "20"], "answer_letter": "A"}
+    {"id": 63, "day": 21, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 5, 7, 10, 14, ...", "choices": ["19", "18", "20"], "answer_letter": "A"},
+    {"id": 64, "day": 22, "slot": 1, "kind": "odd_grid", "base": "🌕", "odd": "🌝", "emoji": true, "name": "moon", "rows": 6, "cols": 6, "odd_row": 6, "odd_col": 5},
+    {"id": 65, "day": 22, "slot": 2, "kind": "memory", "grid": ["🚀", "⚽", "🍦", "🌈", "🐢", "🐸", "🍕", "🎸", "🎁"], "question": "Which emoji was in the TOP-LEFT corner?", "choices": ["🍕", "🎁", "🚀"], "answer_letter": "C"},
+    {"id": 66, "day": 22, "slot": 3, "kind": "riddle", "question": "What has one eye but can't see?", "choices": ["A needle", "A potato", "A storm"], "answer_letter": "A"}
   ]
 }
