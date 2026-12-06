@@ -67,6 +67,9 @@
     {"id": 63, "day": 21, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 5, 7, 10, 14, ...", "choices": ["19", "18", "20"], "answer_letter": "A"},
     {"id": 64, "day": 22, "slot": 1, "kind": "odd_grid", "base": "🌕", "odd": "🌝", "emoji": true, "name": "moon", "rows": 6, "cols": 6, "odd_row": 6, "odd_col": 5},
     {"id": 65, "day": 22, "slot": 2, "kind": "memory", "grid": ["🚀", "⚽", "🍦", "🌈", "🐢", "🐸", "🍕", "🎸", "🎁"], "question": "Which emoji was in the TOP-LEFT corner?", "choices": ["🍕", "🎁", "🚀"], "answer_letter": "C"},
-    {"id": 66, "day": 22, "slot": 3, "kind": "riddle", "question": "What has one eye but can't see?", "choices": ["A needle", "A potato", "A storm"], "answer_letter": "A"}
+    {"id": 66, "day": 22, "slot": 3, "kind": "riddle", "question": "What has one eye but can't see?", "choices": ["A needle", "A potato", "A storm"], "answer_letter": "A"},
+    {"id": 67, "day": 23, "slot": 1, "kind": "emoji_word", "emojis": ["🔥", "🪰"], "caption_emojis": "🔥 + 🪰", "answer": "FIREFLY"},
+    {"id": 68, "day": 23, "slot": 2, "kind": "math", "expr": "11 + 4 × 2 = ?", "choices": ["30", "18", "19"], "answer_letter": "C"},
+    {"id": 69, "day": 23, "slot": 3, "kind": "riddle", "question": "There are 3 apples and you take away 2. How many apples do you have?", "choices": ["2", "3", "1"], "answer_letter": "A"}
   ]
 }
