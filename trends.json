@@ -70,6 +70,9 @@
     {"id": 66, "day": 22, "slot": 3, "kind": "riddle", "question": "What has one eye but can't see?", "choices": ["A needle", "A potato", "A storm"], "answer_letter": "A"},
     {"id": 67, "day": 23, "slot": 1, "kind": "emoji_word", "emojis": ["🔥", "🪰"], "caption_emojis": "🔥 + 🪰", "answer": "FIREFLY"},
     {"id": 68, "day": 23, "slot": 2, "kind": "math", "expr": "11 + 4 × 2 = ?", "choices": ["30", "18", "19"], "answer_letter": "C"},
-    {"id": 69, "day": 23, "slot": 3, "kind": "riddle", "question": "There are 3 apples and you take away 2. How many apples do you have?", "choices": ["2", "3", "1"], "answer_letter": "A"}
+    {"id": 69, "day": 23, "slot": 3, "kind": "riddle", "question": "There are 3 apples and you take away 2. How many apples do you have?", "choices": ["2", "3", "1"], "answer_letter": "A"},
+    {"id": 70, "day": 24, "slot": 1, "kind": "odd_grid", "base": "😊", "odd": "🙂", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 4, "odd_col": 3},
+    {"id": 71, "day": 24, "slot": 2, "kind": "memory", "grid": ["🎈", "🌈", "🍎", "🍦", "⚽", "🎁", "🚗", "🚀", "🎸"], "question": "Which emoji was in the TOP-RIGHT corner?", "choices": ["🚗", "🚀", "🍎"], "answer_letter": "C"},
+    {"id": 72, "day": 24, "slot": 3, "kind": "riddle", "question": "Some months have 31 days. How many months have at least 30 days?", "choices": ["11", "12", "7"], "answer_letter": "A"}
   ]
 }
