@@ -73,6 +73,9 @@
     {"id": 69, "day": 23, "slot": 3, "kind": "riddle", "question": "There are 3 apples and you take away 2. How many apples do you have?", "choices": ["2", "3", "1"], "answer_letter": "A"},
     {"id": 70, "day": 24, "slot": 1, "kind": "odd_grid", "base": "😊", "odd": "🙂", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 4, "odd_col": 3},
     {"id": 71, "day": 24, "slot": 2, "kind": "memory", "grid": ["🎈", "🌈", "🍎", "🍦", "⚽", "🎁", "🚗", "🚀", "🎸"], "question": "Which emoji was in the TOP-RIGHT corner?", "choices": ["🚗", "🚀", "🍎"], "answer_letter": "C"},
-    {"id": 72, "day": 24, "slot": 3, "kind": "riddle", "question": "Some months have 31 days. How many months have at least 30 days?", "choices": ["11", "12", "7"], "answer_letter": "A"}
+    {"id": 72, "day": 24, "slot": 3, "kind": "riddle", "question": "Some months have 31 days. How many months have at least 30 days?", "choices": ["11", "12", "7"], "answer_letter": "A"},
+    {"id": 73, "day": 25, "slot": 1, "kind": "count_emoji", "cells": ["🌟", "✨", "✨", "🌟", "✨", "✨", "✨", "⭐", "✨", "✨", "⭐", "✨", "⭐", "⭐", "✨", "✨", "✨", "✨", "🌟", "⭐", "✨", "✨", "⭐", "⭐", "✨", "✨", "✨", "⭐", "✨", "🌟", "✨", "🌟", "✨", "⭐", "🌟", "✨", "🌟", "🌟", "⭐", "⭐", "✨", "⭐"], "count": 12, "target": "stars", "target_emoji": "⭐"},
+    {"id": 74, "day": 25, "slot": 2, "kind": "math", "expr": "4 + 10 × 3 = ?", "choices": ["42", "33", "34"], "answer_letter": "C"},
+    {"id": 75, "day": 25, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 8, 16, 32, 64, ...", "choices": ["128", "96", "129"], "answer_letter": "A"}
   ]
 }
