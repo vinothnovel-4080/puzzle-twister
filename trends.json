@@ -79,6 +79,9 @@
     {"id": 75, "day": 25, "slot": 3, "kind": "riddle", "question": "What comes next? 4, 8, 16, 32, 64, ...", "choices": ["128", "96", "129"], "answer_letter": "A"},
     {"id": 76, "day": 26, "slot": 1, "kind": "odd_grid", "base": "🕐", "odd": "🕑", "emoji": true, "name": "clock", "rows": 8, "cols": 8, "odd_row": 8, "odd_col": 1},
     {"id": 77, "day": 26, "slot": 2, "kind": "memory", "grid": ["🍕", "🎁", "🍩", "🐝", "⭐", "🍦", "🎸", "🐶", "🦋"], "question": "Which emoji was in the TOP-LEFT corner?", "choices": ["⭐", "🐶", "🍕"], "answer_letter": "C"},
-    {"id": 78, "day": 26, "slot": 3, "kind": "riddle", "question": "I'm tall when I'm young and short when I'm old. What am I?", "choices": ["A candle", "A pencil", "A tree"], "answer_letter": "A"}
+    {"id": 78, "day": 26, "slot": 3, "kind": "riddle", "question": "I'm tall when I'm young and short when I'm old. What am I?", "choices": ["A candle", "A pencil", "A tree"], "answer_letter": "A"},
+    {"id": 79, "day": 27, "slot": 1, "kind": "spot_diff", "left": ["🌹", "🌺", "🌹", "🌻", "🌺", "🌼", "🌷", "🌸", "🌹", "🌷", "🌻", "🌸", "🌷", "🌹", "🌹", "🌻"], "right": ["🌹", "🌺", "🌹", "🌻", "🌺", "🌹", "🌷", "🌸", "🌹", "🌷", "🌺", "🌸", "🌷", "🌹", "🌼", "🌻"], "diffs": 3},
+    {"id": 80, "day": 27, "slot": 2, "kind": "math", "expr": "3 + 6 × 9 - 5 = ?", "choices": ["53", "76", "52"], "answer_letter": "C"},
+    {"id": 81, "day": 27, "slot": 3, "kind": "riddle", "question": "What has words but never speaks?", "choices": ["A book", "A parrot", "A radio"], "answer_letter": "A"}
   ]
 }
