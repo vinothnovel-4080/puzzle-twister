@@ -4,8 +4,8 @@ Rotation (from day 11):
 Slot 1: odd-one emoji grid every other day (6x6 -> 7x7 -> 8x8), in between:
         emoji word -> count challenge -> spot the difference
 Slot 2: quick maths trap (answer computed, wrong options = common mistakes) <-> memory test
-Slot 3: riddle -> riddle -> number sequence -> riddle
-        (with PSYCH = True: Stroop test -> riddle -> first word you see -> riddle)
+Slot 3: odd-one emoji grid every day from day 18 (grids are our best posts; #16 was the top reel)
+        (old rotation, kept in S3_OLD: riddle -> riddle -> number sequence -> riddle)
 (number sequences fill in once the riddle bank runs out)
 
 Every new post is checked before it is written; any failed check stops the run.
@@ -287,7 +287,7 @@ def main():
     def odd_grid(rng):
         # prefer pairs never used; once all are used, avoid the most recent ones
         free_g = [g for g in GRID_PAIRS if (g[0], g[1]) not in used_grid] or \
-                 [g for g in GRID_PAIRS if (g[0], g[1]) not in used_grid[-6:]]
+                 [g for g in GRID_PAIRS if (g[0], g[1]) not in used_grid[-8:]]
         base, odd, is_emoji, name = rng.choice(free_g)
         used_grid.append((base, odd))
         n = GRID_SIZES[n_grid[0] % len(GRID_SIZES)]
@@ -323,7 +323,8 @@ def main():
     S1 = [emoji_word, odd_grid, make_count, odd_grid, make_spot_diff, odd_grid]
     S2 = [math_trap, make_memory]
     # Psychology formats (Stroop, first word) are on hold: set PSYCH = True to bring them back.
-    S3 = [make_stroop, riddle, first_word, riddle] if PSYCH else [riddle, riddle, make_sequence, riddle]
+    S3_OLD = [make_stroop, riddle, first_word, riddle] if PSYCH else [riddle, riddle, make_sequence, riddle]
+    S3 = [odd_grid] * 4  # a second odd-one grid every day (8:47 pm); swap back to S3_OLD to undo
     for day in range(last_day + 1, target + 1):
         rng = random.Random(f"puzzle-twister-{day}")
         i = day - 11

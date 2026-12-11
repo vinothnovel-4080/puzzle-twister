@@ -63,7 +63,7 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 |---|---|---|---|
 | 1 | 12:47 pm | Odd-one emoji grid every other day (6x6 → 7x7 → 8x8, ~9 s loop) · emoji word, count, spot the difference | Typed in the comments, no options |
 | 2 | 5:47 pm | Quick maths | A/B/C, shown when the countdown reaches 3 |
-| 3 | 8:47 pm | Riddle · logic | A/B/C, shown when the countdown reaches 3 |
+| 3 | 8:47 pm | Odd-one emoji grid (daily from day 18; riddles before) | row and column, revealed next day |
 
 - `trend.py` renders each reel (title, 10 s countdown with timer bar, end card), cover and caption into `trend/` on Pages.
 - `post_trend.py` + **Post trend puzzle** workflow post them, retrying every 10 minutes for about 80 minutes after each slot.
@@ -77,7 +77,7 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 - quick maths traps are generated; the right answer is calculated and wrong options come from common mistakes
 - odd-one grids are generated with a random position
 - emoji words and riddles come from hand-checked banks in `gen_trends.py`, never repeating;
-  every third day slot 3 is a generated number sequence instead
+  (riddles are paused while slot 3 runs a second odd-one grid every day)
 - every new post is checked (answers, options, caption) before it is saved; a failed check stops the run
 
 ### Token health check
