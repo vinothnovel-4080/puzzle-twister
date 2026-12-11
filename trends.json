@@ -82,6 +82,9 @@
     {"id": 78, "day": 26, "slot": 3, "kind": "odd_grid", "base": "😺", "odd": "😸", "emoji": true, "name": "cat", "rows": 6, "cols": 6, "odd_row": 3, "odd_col": 3},
     {"id": 79, "day": 27, "slot": 1, "kind": "spot_diff", "left": ["🌹", "🌺", "🌹", "🌻", "🌺", "🌼", "🌷", "🌸", "🌹", "🌷", "🌻", "🌸", "🌷", "🌹", "🌹", "🌻"], "right": ["🌹", "🌺", "🌹", "🌻", "🌺", "🌹", "🌷", "🌸", "🌹", "🌷", "🌺", "🌸", "🌷", "🌹", "🌼", "🌻"], "diffs": 3},
     {"id": 80, "day": 27, "slot": 2, "kind": "math", "expr": "3 + 6 × 9 - 5 = ?", "choices": ["53", "76", "52"], "answer_letter": "C"},
-    {"id": 81, "day": 27, "slot": 3, "kind": "odd_grid", "base": "😗", "odd": "😙", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 3}
+    {"id": 81, "day": 27, "slot": 3, "kind": "odd_grid", "base": "😗", "odd": "😙", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 3},
+    {"id": 82, "day": 28, "slot": 1, "kind": "odd_grid", "base": "😐", "odd": "😑", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 8, "odd_col": 1},
+    {"id": 83, "day": 28, "slot": 2, "kind": "memory", "grid": ["🌙", "🍕", "🐶", "🍩", "⚽", "⭐", "🚗", "🦋", "🍦"], "question": "Which emoji was in the CENTRE?", "choices": ["🍕", "🍦", "⚽"], "answer_letter": "C"},
+    {"id": 84, "day": 28, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5}
   ]
 }
