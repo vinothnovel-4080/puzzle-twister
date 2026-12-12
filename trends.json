@@ -85,6 +85,9 @@
     {"id": 81, "day": 27, "slot": 3, "kind": "odd_grid", "base": "😗", "odd": "😙", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 3},
     {"id": 82, "day": 28, "slot": 1, "kind": "odd_grid", "base": "😐", "odd": "😑", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 8, "odd_col": 1},
     {"id": 83, "day": 28, "slot": 2, "kind": "memory", "grid": ["🌙", "🍕", "🐶", "🍩", "⚽", "⭐", "🚗", "🦋", "🍦"], "question": "Which emoji was in the CENTRE?", "choices": ["🍕", "🍦", "⚽"], "answer_letter": "C"},
-    {"id": 84, "day": 28, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5}
+    {"id": 84, "day": 28, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5},
+    {"id": 85, "day": 29, "slot": 1, "kind": "emoji_word", "emojis": ["🧺", "⚽"], "caption_emojis": "🧺 + ⚽", "answer": "BASKETBALL"},
+    {"id": 86, "day": 29, "slot": 2, "kind": "math", "expr": "4 + 5 × 11 - 8 = ?", "choices": ["91", "52", "51"], "answer_letter": "C"},
+    {"id": 87, "day": 29, "slot": 3, "kind": "odd_grid", "base": "😮", "odd": "😯", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 3}
   ]
 }
