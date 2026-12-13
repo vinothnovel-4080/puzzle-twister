@@ -88,6 +88,9 @@
     {"id": 84, "day": 28, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5},
     {"id": 85, "day": 29, "slot": 1, "kind": "emoji_word", "emojis": ["🧺", "⚽"], "caption_emojis": "🧺 + ⚽", "answer": "BASKETBALL"},
     {"id": 86, "day": 29, "slot": 2, "kind": "math", "expr": "4 + 5 × 11 - 8 = ?", "choices": ["91", "52", "51"], "answer_letter": "C"},
-    {"id": 87, "day": 29, "slot": 3, "kind": "odd_grid", "base": "😮", "odd": "😯", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 3}
+    {"id": 87, "day": 29, "slot": 3, "kind": "odd_grid", "base": "😮", "odd": "😯", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 3},
+    {"id": 88, "day": 30, "slot": 1, "kind": "odd_grid", "base": "🌕", "odd": "🌝", "emoji": true, "name": "moon", "rows": 8, "cols": 8, "odd_row": 3, "odd_col": 2},
+    {"id": 89, "day": 30, "slot": 2, "kind": "memory", "grid": ["🐶", "🍕", "🐸", "🚗", "🍎", "🎸", "⚽", "🦋", "🐢"], "question": "Which emoji was in the TOP-LEFT corner?", "choices": ["🍎", "🐸", "🐶"], "answer_letter": "C"},
+    {"id": 90, "day": 30, "slot": 3, "kind": "odd_grid", "base": "😊", "odd": "🙂", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 2, "odd_col": 2}
   ]
 }
