@@ -97,6 +97,9 @@
     {"id": 93, "day": 31, "slot": 3, "kind": "odd_grid", "base": "😀", "odd": "😃", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 3},
     {"id": 94, "day": 32, "slot": 1, "kind": "odd_grid", "base": "😁", "odd": "😄", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 1, "odd_col": 2},
     {"id": 95, "day": 32, "slot": 2, "kind": "memory", "grid": ["🍩", "⚽", "🌙", "🐶", "🚀", "🍕", "⭐", "🐢", "🌈"], "question": "Which emoji was in the CENTRE?", "choices": ["⚽", "⭐", "🚀"], "answer_letter": "C"},
-    {"id": 96, "day": 32, "slot": 3, "kind": "odd_grid", "base": "😺", "odd": "😸", "emoji": true, "name": "cat", "rows": 6, "cols": 6, "odd_row": 3, "odd_col": 3}
+    {"id": 96, "day": 32, "slot": 3, "kind": "odd_grid", "base": "😺", "odd": "😸", "emoji": true, "name": "cat", "rows": 6, "cols": 6, "odd_row": 3, "odd_col": 3},
+    {"id": 97, "day": 33, "slot": 1, "kind": "spot_diff", "left": ["🚑", "🚌", "🚕", "🚓", "🚗", "🚗", "🚓", "🚒", "🚗", "🚗", "🚌", "🚑", "🚑", "🚑", "🚕", "🚗"], "right": ["🚑", "🚌", "🚕", "🚑", "🚗", "🚗", "🚓", "🚒", "🚗", "🚒", "🚌", "🚑", "🚌", "🚑", "🚗", "🚗"], "diffs": 4},
+    {"id": 98, "day": 33, "slot": 2, "kind": "math", "expr": "12 - 2 × 8 + 11 = ?", "choices": ["10", "91", "7"], "answer_letter": "C"},
+    {"id": 99, "day": 33, "slot": 3, "kind": "odd_grid", "base": "🕐", "odd": "🕑", "emoji": true, "name": "clock", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 4}
   ]
 }
