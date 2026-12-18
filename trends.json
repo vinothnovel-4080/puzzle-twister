@@ -103,6 +103,9 @@
     {"id": 99, "day": 33, "slot": 3, "kind": "odd_grid", "base": "🕐", "odd": "🕑", "emoji": true, "name": "clock", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 4},
     {"id": 100, "day": 34, "slot": 1, "kind": "odd_grid", "base": "😗", "odd": "😙", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 8, "odd_col": 7},
     {"id": 101, "day": 34, "slot": 2, "kind": "memory", "grid": ["🌙", "🌈", "🚗", "🚀", "🐝", "🎁", "🍎", "🍕", "🐸"], "question": "Which emoji was in the TOP-LEFT corner?", "choices": ["🚗", "🐸", "🌙"], "answer_letter": "C"},
-    {"id": 102, "day": 34, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 2, "odd_col": 2}
+    {"id": 102, "day": 34, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 2, "odd_col": 2},
+    {"id": 103, "day": 35, "slot": 1, "kind": "emoji_word", "emojis": ["🌞", "🌼"], "caption_emojis": "🌞 + 🌼", "answer": "SUNFLOWER"},
+    {"id": 104, "day": 35, "slot": 2, "kind": "math", "expr": "12 × 7 - 12 × 3 = ?", "choices": ["50", "216", "48"], "answer_letter": "C"},
+    {"id": 105, "day": 35, "slot": 3, "kind": "odd_grid", "base": "⭐", "odd": "🌟", "emoji": true, "name": "star", "rows": 7, "cols": 7, "odd_row": 4, "odd_col": 5}
   ]
 }
