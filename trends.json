@@ -109,6 +109,9 @@
     {"id": 105, "day": 35, "slot": 3, "kind": "odd_grid", "base": "⭐", "odd": "🌟", "emoji": true, "name": "star", "rows": 7, "cols": 7, "odd_row": 4, "odd_col": 5},
     {"id": 106, "day": 36, "slot": 1, "kind": "odd_grid", "base": "😐", "odd": "😑", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 6, "odd_col": 4},
     {"id": 107, "day": 36, "slot": 2, "kind": "memory", "grid": ["🚀", "🚗", "🍦", "🍎", "🍩", "🎁", "🐶", "🐝", "🎈"], "question": "Which emoji was in the BOTTOM-RIGHT corner?", "choices": ["🚀", "🎁", "🎈"], "answer_letter": "C"},
-    {"id": 108, "day": 36, "slot": 3, "kind": "odd_grid", "base": "😢", "odd": "😥", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 1, "odd_col": 4}
+    {"id": 108, "day": 36, "slot": 3, "kind": "odd_grid", "base": "😢", "odd": "😥", "emoji": true, "name": "face", "rows": 6, "cols": 6, "odd_row": 1, "odd_col": 4},
+    {"id": 109, "day": 37, "slot": 1, "kind": "count_emoji", "cells": ["🌼", "🌼", "🌸", "🌺", "🌺", "🌺", "🌺", "🌼", "🌸", "🌺", "🌺", "🌺", "🌼", "🌺", "🌼", "🌺", "🌸", "🌸", "🌸", "🌼", "🌺", "🌺", "🌼", "🌺", "🌼", "🌸", "🌸", "🌸", "🌺", "🌺", "🌸", "🌺", "🌸", "🌺", "🌺", "🌸", "🌺", "🌸", "🌼", "🌼", "🌼", "🌼"], "count": 12, "target": "flowers", "target_emoji": "🌸"},
+    {"id": 110, "day": 37, "slot": 2, "kind": "math", "expr": "4 + 6 ÷ 2 × 8 = ?", "choices": ["29", "40", "28"], "answer_letter": "C"},
+    {"id": 111, "day": 37, "slot": 3, "kind": "odd_grid", "base": "😮", "odd": "😯", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 4}
   ]
 }
