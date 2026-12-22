@@ -115,6 +115,9 @@
     {"id": 111, "day": 37, "slot": 3, "kind": "odd_grid", "base": "😮", "odd": "😯", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 1, "odd_col": 4},
     {"id": 112, "day": 38, "slot": 1, "kind": "odd_grid", "base": "🌕", "odd": "🌝", "emoji": true, "name": "moon", "rows": 8, "cols": 8, "odd_row": 2, "odd_col": 2},
     {"id": 113, "day": 38, "slot": 2, "kind": "memory", "grid": ["🍕", "🦋", "🐢", "🍦", "🍎", "🎈", "🎸", "⚽", "🚀"], "question": "Which emoji was in the BOTTOM-RIGHT corner?", "choices": ["🍦", "⚽", "🚀"], "answer_letter": "C"},
-    {"id": 114, "day": 38, "slot": 3, "kind": "odd_grid", "base": "😺", "odd": "😸", "emoji": true, "name": "cat", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5}
+    {"id": 114, "day": 38, "slot": 3, "kind": "odd_grid", "base": "😺", "odd": "😸", "emoji": true, "name": "cat", "rows": 6, "cols": 6, "odd_row": 5, "odd_col": 5},
+    {"id": 115, "day": 39, "slot": 1, "kind": "spot_diff", "left": ["🚗", "🚓", "🚗", "🚓", "🚓", "🚕", "🚌", "🚗", "🚒", "🚌", "🚗", "🚒", "🚕", "🚓", "🚒", "🚗"], "right": ["🚑", "🚌", "🚓", "🚕", "🚓", "🚕", "🚒", "🚗", "🚒", "🚌", "🚗", "🚒", "🚕", "🚓", "🚒", "🚗"], "diffs": 5},
+    {"id": 116, "day": 39, "slot": 2, "kind": "math", "expr": "2 + 2 × 4 = ?", "choices": ["16", "11", "10"], "answer_letter": "C"},
+    {"id": 117, "day": 39, "slot": 3, "kind": "odd_grid", "base": "😁", "odd": "😄", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 5, "odd_col": 3}
   ]
 }
