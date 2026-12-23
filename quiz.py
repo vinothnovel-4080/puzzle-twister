@@ -2,13 +2,15 @@
   quiz_flags    guess the flag, 5 rounds from easy to impossible
   quiz_higher   which country has more people / more land, 5 rounds
   quiz_missing  what's missing, 3 memory rounds
+  quiz_facts    fact table: 12 clues, each answer hidden under a strip and revealed in turn
+  quiz_words    unscramble the word: 5 rounds, a picture clue halfway, letters fly into place
 Every answer is shown in the reel, and it ends with "comment your score".
 
 Every frame is drawn (30 fps), so cards pop in, timers run smoothly and scores count up.
 trend.py calls build(); to draw some by hand: python quiz.py <post id ...> [--stills]
 Env: TREND_OUT, EMOJI_FONT, FONT_DIR, KOKORO_DIR, REELS_TMP, FFMPEG (default: ffmpeg)
 """
-import hashlib, math, os, subprocess, sys
+import hashlib, math, os, random, subprocess, sys
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw, ImageFilter
 import reels as B
@@ -539,7 +541,231 @@ def missing(p):
     return r
 
 
-MAKE = {"quiz_flags": flags, "quiz_higher": higher, "quiz_missing": missing}
+# ---------------- 3. fact table: answers hidden under strips, revealed one by one ----------------
+def lines2(d, s, size, maxw):
+    """Split a clue over two lines when it doesn't fit on one."""
+    f = R.font(R.BOLD, size)
+    if d.textlength(s, font=f) <= maxw:
+        return [s]
+    w = s.split()
+    best = min(range(1, len(w)), key=lambda k: abs(len(" ".join(w[:k])) - len(" ".join(w[k:]))))
+    return [" ".join(w[:best]), " ".join(w[best:])]
+
+
+FACT_LOOK = {"facts": ((120, 220, 150), ((20, 70, 90), (10, 24, 44)), (70, 170, 120)),
+             "facts_food": ((255, 190, 90), ((120, 50, 30), (40, 16, 20)), (235, 140, 60)),
+             "facts_world": ((110, 190, 255), ((24, 50, 120), (10, 16, 46)), (60, 120, 220))}
+
+
+def facts(key="facts", stem=None):
+    name, title, sub, col, hook_line, rows = Q.FACT_SETS[key]
+    r = Reel(stem or name, sum(map(ord, name)) % 97)
+    acc, bg, cover = FACT_LOOK[key]
+    flags_ = {e: flag_img(e, 110, 68) for _, e, _ in rows if len(e) == 2 and e.isupper()}
+    x0, xm, x1, y0, rh = 50, 590, 1030, 470, 102
+    base = Image.new("RGB", (x1 - x0, rh * len(rows)), WHITE)
+    d = ImageDraw.Draw(base)
+    for i, (clue, _, _) in enumerate(rows):
+        y = i * rh
+        if i % 2:
+            d.rectangle([0, y, xm - x0, y + rh], fill=(236, 244, 250))
+        ls = lines2(d, clue, 34, xm - x0 - 40)
+        size = 34 if len(ls) == 1 else 30
+        for k, l in enumerate(ls):
+            R.ctext(d, (xm - x0) / 2, y + rh / 2 + (k - (len(ls) - 1) / 2) * 38, l, R.font(R.BOLD, size), INK)
+        d.line([0, y, x1 - x0, y], fill=(40, 60, 80), width=3)
+    d.line([xm - x0, 0, xm - x0, rh * len(rows)], fill=(40, 60, 80), width=3)
+
+    def table(img, shown, now=None, k=1.0, glow=0.0):
+        """shown: rows already revealed; now: row being asked/revealed, k = how far its strip has slid away."""
+        box(img, (x0 - 6, y0 - 76, x1 + 6, y0 + rh * len(rows) + 6), 20, (40, 60, 80))
+        hd = ImageDraw.Draw(img)
+        R.ctext(hd, (x0 + xm) / 2, y0 - 38, "CLUE", R.font(R.BOLD, 38), WHITE)
+        R.ctext(hd, (xm + x1) / 2, y0 - 38, col, R.font(R.BOLD, 38), WHITE)
+        img.paste(base, (x0, y0))
+        d = ImageDraw.Draw(img)
+        for i, (_, e, name) in enumerate(rows):
+            y = y0 + i * rh
+            if i == now:
+                d.rectangle([x0 + 3, y + 3, xm - 2, y + rh - 2], outline=YELLOW, width=7)
+            if i in shown or (i == now and k > 0):
+                if i == now and glow:
+                    d.rectangle([xm + 2, y + 2, x1 - 2, y + rh - 1], fill=mix_col(WHITE, YELLOW, 0.6 * glow))
+                if e in flags_:
+                    f = flags_[e]
+                    img.paste(f, (int(xm + 70 - f.width / 2), int(y + rh / 2 - f.height / 2)))
+                    fx, fy = int(xm + 70 - f.width / 2), int(y + rh / 2 - f.height / 2)
+                    ImageDraw.Draw(img).rectangle([fx - 2, fy - 2, fx + f.width + 1, fy + f.height + 1], outline=(150, 160, 175), width=2)
+                else:
+                    emoji(img, e, xm + 70, y + rh / 2, 76)
+                R.ctext(d, xm + 130 + (x1 - xm - 130) / 2, y + rh / 2 + 2, name, fit(d, name, 42, 290), INK)
+            if not (i in shown) and not (i == now and k >= 1):
+                left = xm + 2 + (x1 - xm - 4) * (k if i == now else 0)
+                if left < x1 - 4:
+                    d.rectangle([left, y + 2, x1 - 2, y + rh - 1], fill=cover)
+                    if i != now or k == 0:
+                        R.ctext(d, (left + x1) / 2, y + rh / 2, "?", R.font(R.BOLD, 52), WHITE)
+
+    def pointer(img, i, t):
+        emoji(img, "👈", x1 - 20 + 12 * math.sin(t * 9), y0 + i * rh + rh / 2, 90)
+
+    hook = say(hook_line)
+
+    def intro(t):
+        img = background(*bg)
+        header(img, title, sub.upper(), acc, 250)
+        table(img, set())
+        return img
+    r.voice(hook, 0.1)
+    r.scene(secs(hook) + 0.3, intro)
+    shown = set()
+    for i, (_, e, name) in enumerate(rows):
+        think = 2.2 if i < 6 else 2.8
+        v = say(name + "!")
+
+        def ask(t, i=i, sh=frozenset(shown), think=think):
+            img = background(*bg)
+            header(img, title, f"{i + 1} / {len(rows)}", acc, 250)
+            table(img, sh, i, 0)
+            pointer(img, i, t)
+            timer_bar(img, 1 - t / think, 1740, acc)
+            return img
+
+        def reveal(t, i=i, sh=frozenset(shown)):
+            img = background(*bg)
+            header(img, title, f"{i + 1} / {len(rows)}", acc, 250)
+            table(img, sh, i, min(1, (t / 0.3) ** 0.7), max(0, 1 - t / 0.9))
+            return img
+        r.sound(pop())
+        r.ticks(0, int(think))
+        r.scene(think, ask, 0.7)
+        r.sound(whoosh())
+        r.voice(v, 0.08)
+        r.scene(max(1.0, secs(v) + 0.3), reveal)
+        shown.add(i)
+
+    end = say("How many did you get? Comment your score out of twelve!")
+
+    def outro(t):
+        img = background(*bg)
+        header(img, "HOW MANY DID", "YOU GET? COMMENT /12", acc, 250)
+        table(img, shown)
+        return img
+    r.sound(ding())
+    r.voice(end, 0.15)
+    r.scene(secs(end) + 0.8, outro)
+    return r
+
+
+# ---------------- 4. unscramble the word: tiles fly into place ----------------
+def scramble(word, rng):
+    """Order of letters shown: no letter stays in its place, so the word is never given away."""
+    idx = list(range(len(word)))
+    while True:
+        rng.shuffle(idx)
+        if all(word[a] != word[b] for b, a in enumerate(idx)):
+            return idx
+
+
+def unscramble(key="unscramble", stem=None):
+    name, line2, hook_line, (acc, bg), WORDS = Q.WORD_SETS[key]
+    r = Reel(stem or name, sum(map(ord, name)) % 97)
+    rng = random.Random(name + "-1")
+    hook = say(hook_line)
+    pics = {}
+    for _, _, h in WORDS:
+        if h and len(h) == 2 and h.isupper():
+            pics[h] = flag_img(h, 260, 170)
+    levels = ["EASY", "EASY", "MEDIUM", "HARD", "GENIUS"]
+
+    def tiles(img, word, order, k=0.0, solved=False, bounce=0.0):
+        n = len(word)
+        tw = min(150, (960 - 12 * (n - 1)) / n)
+        xs = [540 + (j - (n - 1) / 2) * (tw + 12) for j in range(n)]
+        y = 960
+        for slot, src in enumerate(order):         # tile showing word[src] starts at slot, ends at src
+            kk = min(1, max(0, (k - 0.05 * src) / 0.6))
+            e = kk * kk * (3 - 2 * kk)
+            x = xs[slot] + (xs[src] - xs[slot]) * e
+            yy = y - 160 * math.sin(math.pi * e) * (1 if (slot + src) % 2 else -0.6) - bounce * 30 * math.sin(src + bounce * 9)
+            col = GREEN if solved else WHITE
+            box(img, (x - tw / 2, yy - tw * 0.6, x + tw / 2, yy + tw * 0.6), int(tw * 0.18), col)
+            text(img, x, yy + 2, word[src], int(tw * 0.62), WHITE if solved else INK)
+
+    def intro(t):
+        img = background(*bg)
+        header(img, "UNSCRAMBLE", line2, acc, 330)
+        w0 = WORDS[0][0]
+        tiles(img, w0, scramble(w0, random.Random(1)), bounce=min(1, t))
+        text(img, W / 2, 1300, "5 rounds · they get harder", 50)
+        return img
+    r.voice(hook, 0.1)
+    r.scene(secs(hook) + 0.3, intro)
+    for i, (word, hint, pic) in enumerate(WORDS):
+        order = scramble(word, rng)
+        think = 5.0 + i
+        v = say(word.capitalize() + "!")
+
+        def ask(t, i=i, word=word, order=order, hint=hint, think=think, pic=pic):
+            img = background(*bg)
+            header(img, f"ROUND {i + 1}", levels[i], acc)
+            dots(img, 5, i, 420, acc)
+            tiles(img, word, order, bounce=max(0, 1 - t / 0.4))
+            text(img, W / 2, 1200, f"{len(word)} letters", 46, mix_col(WHITE, acc, 0.4))
+            if t > think / 2:
+                text(img, W / 2, 1290, f"Hint: {hint}", 50, YELLOW)
+                if pic:                           # picture clue pops in above the tiles
+                    k = ease((t - think / 2) / 0.3)
+                    if pic in pics:
+                        f = pics[pic].resize((max(2, int(pics[pic].width * k)), max(2, int(pics[pic].height * k))))
+                        box(img, (540 - f.width / 2 - 8, 690 - f.height / 2 - 8, 540 + f.width / 2 + 8, 690 + f.height / 2 + 8), 12, WHITE)
+                        img.paste(f, (int(540 - f.width / 2), int(690 - f.height / 2)))
+                    else:
+                        emoji(img, pic, 540, 690, 190 * k)
+            timer_bar(img, 1 - t / think, 1420, acc)
+            n = max(1, math.ceil(think - t))
+            text(img, W / 2, 1530, str(n), 90, RED if n <= 2 else WHITE)
+            return img
+
+        def solve(t, i=i, word=word, order=order, pic=pic):
+            img = background(*bg)
+            header(img, f"ROUND {i + 1}", levels[i], acc)
+            dots(img, 5, i, 420, acc)
+            k = min(1.25, t / 0.9)
+            tiles(img, word, order, k, solved=k >= 1.25)
+            if k >= 1.25:
+                text(img, W / 2, 1240, "Got it? +1 point", 52, YELLOW)
+            if pic in pics:
+                f = pics[pic]
+                box(img, (540 - f.width / 2 - 8, 690 - f.height / 2 - 8, 540 + f.width / 2 + 8, 690 + f.height / 2 + 8), 12, WHITE)
+                img.paste(f, (int(540 - f.width / 2), int(690 - f.height / 2)))
+            elif pic:
+                emoji(img, pic, 540, 690, 190)
+            return img
+        r.sound(pop())
+        r.ticks(0, int(think))
+        r.scene(think, ask, 0.75)
+        r.sound(whoosh())
+        r.sound(ding(), 1.1)
+        r.voice(v, 1.15)
+        r.scene(1.15 + secs(v) + 0.5, solve, 0.9)
+
+    end = say("How many did you get? Comment your score, and challenge a friend!")
+
+    def outro(t):
+        img = background(*bg)
+        header(img, "YOUR SCORE?", "BE HONEST!", acc, 330)
+        score_rows(img, t, [("5 / 5", "Word wizard", "🏆"), ("3 - 4", "Sharp mind", "🧠"), ("0 - 2", "Try again tomorrow", "🔁")])
+        text(img, W / 2, 1330, "COMMENT YOUR SCORE", int(66 * ease(t / 0.35)) + 1, acc)
+        text(img, W / 2, 1425, "and challenge a friend", 46)
+        return img
+    r.voice(end, 0.15)
+    r.scene(secs(end) + 0.7, outro)
+    return r
+
+
+MAKE = {"quiz_flags": flags, "quiz_higher": higher, "quiz_missing": missing,
+        "quiz_facts": lambda p: facts(p["set"], T.file_stem(p)), "quiz_words": lambda p: unscramble(p["set"], T.file_stem(p))}
 
 
 def build(data, p, stills_only=False):
@@ -548,8 +774,9 @@ def build(data, p, stills_only=False):
     # cover: the opening screen once everything has popped in, with the puzzle number
     dur, draw = r.scenes[0]
     img = draw(dur)
-    box(img, (W / 2 - 110, 1580, W / 2 + 110, 1665), 42, WHITE, shadow=False)
-    text(img, W / 2, 1622, f"#{p['id']}", 48, INK)
+    by = 1800 if p["kind"] == "quiz_facts" else 1622     # fact tables fill the middle of the screen
+    box(img, (W / 2 - 110, by - 42, W / 2 + 110, by + 43), 42, WHITE, shadow=False)
+    text(img, W / 2, by, f"#{p['id']}", 48, INK)
     img.save(os.path.join(OUT, r.name + "_cover.jpg"), "JPEG", quality=90)
     with open(os.path.join(OUT, r.name + ".txt"), "w", encoding="utf-8") as f:
         f.write(T.caption(data, p) + "\n")

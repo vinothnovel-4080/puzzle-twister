@@ -68,6 +68,9 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 - **Slot test from 25 Dec (day 31):** quiz reels (guess the flag, which country, what's missing) and odd-one grids take turns
   in all three slots. Odd days: quiz, quiz, grid. Even days: grid, grid, quiz. Switch off with `SLOT_TEST` in `gen_trends.py`.
   The table above is the rotation without the test.
+- **New types, 23-28 Dec:** fact tables (12 clues, answers revealed one by one) and unscramble the words (5 rounds,
+  picture clue halfway), one a day, alternating 8:47 pm and 5:47 pm. Sets are in `quiz_bank.py` (`FACT_SETS`, `WORD_SETS`);
+  add new sets there and point posts at them with `"set"`.
 - `quiz.py` draws the quiz reels (30 fps animation); `quiz_bank.py` holds their flags, country figures (World Bank) and memory items; flag images are in `flags/`.
 - `trend.py` renders each reel (title, 10 s countdown with timer bar, end card), cover and caption into `trend/` on Pages.
 - `post_trend.py` + **Post trend puzzle** workflow post them, retrying every 10 minutes for about 80 minutes after each slot.

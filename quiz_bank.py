@@ -96,6 +96,76 @@ MISSING_FIRST = [(["🍎", "🚗", "🎸", "🐶", "⚽", "🎁"], "🎸"),   # 
                  (["🍓", "⏰", "🦋", "🎧", "🍩", "🌙", "🏀", "🐙", "🎩", "🚲", "💎", "🥕"], "🎩")]
 
 
+# ---- fact tables and unscramble (drawn by quiz.facts / quiz.unscramble) ----
+# (name, title, subtitle, answer column, hook, rows easy to hard: (clue, emoji or flag code, answer))
+# Each set is a new topic; an answer is drawn as an emoji, or as a flag when it is a 2-letter code.
+FACT_SETS = {}
+FACTS = ("AMAZING ANIMALS", "Can you name all twelve?", [   # the first sample
+    ("Black and white stripes", "🦓", "Zebra"),
+    ("Biggest land animal", "🐘", "Elephant"),
+    ("Tallest animal in the world", "🦒", "Giraffe"),
+    ("Carries its baby in a pouch", "🦘", "Kangaroo"),
+    ("Makes honey", "🐝", "Bee"),
+    ("Stores fat in its hump", "🐫", "Camel"),
+    ("A bird that can't fly but swims", "🐧", "Penguin"),
+    ("The only mammal that can truly fly", "🦇", "Bat"),
+    ("Turns its head almost all the way round", "🦉", "Owl"),
+    ("Has three hearts", "🐙", "Octopus"),
+    ("Has fingerprints like humans", "🐨", "Koala"),
+    ("Holds hands while it sleeps", "🦦", "Sea otter"),
+])
+FACT_SETS["facts"] = ("facts", FACTS[0], FACTS[1], "ANIMAL", "Twelve animal facts. Can you name them all before they're revealed?", FACTS[2])
+FACT_SETS["facts_food"] = ("facts_food", "FOOD FACTS", "Which food is it?", "FOOD",
+    "Twelve food facts, from easy to tricky. Name each food before it's revealed!", [
+    ("Monkeys love this yellow fruit", "🍌", "Banana"),
+    ("Pops when you heat the kernels", "🍿", "Popcorn"),
+    ("Made from cocoa beans", "🍫", "Chocolate"),
+    ("The orange vegetable rabbits love", "🥕", "Carrot"),
+    ("Chips and fries are made from it", "🥔", "Potato"),
+    ("Main ingredient in guacamole", "🥑", "Avocado"),
+    ("Daily food for over half the world", "🍚", "Rice"),
+    ("Made by bees, it almost never goes bad", "🍯", "Honey"),
+    ("The fruit with its seeds on the outside", "🍓", "Strawberry"),
+    ("A fruit that we use to make ketchup", "🍅", "Tomato"),
+    ("Spicy for us, but birds can't feel the heat", "🌶", "Chilli"),
+    ("Takes about two years to grow", "🍍", "Pineapple"),
+])
+FACT_SETS["facts_world"] = ("facts_world", "AROUND THE WORLD", "Which country is it?", "COUNTRY",
+    "Twelve clues, twelve countries. Can you name them all before the flags are revealed?", [
+    ("Home of the Eiffel Tower", "FR", "France"),
+    ("Home of the Taj Mahal", "IN", "India"),
+    ("Home of sushi", "JP", "Japan"),
+    ("The country shaped like a boot", "IT", "Italy"),
+    ("Land of the kangaroo", "AU", "Australia"),
+    ("Home of the pyramids of Giza", "EG", "Egypt"),
+    ("Famous for tulips and windmills", "NL", "Netherlands"),
+    ("The biggest country in the world", "RU", "Russia"),
+    ("Most of the Amazon rainforest is here", "BR", "Brazil"),
+    ("Has a maple leaf on its flag", "CA", "Canada"),
+    ("Home of Machu Picchu", "PE", "Peru"),
+    ("The only home of the kiwi bird", "NZ", "New Zealand"),
+])
+
+
+# (name, title line 2, hook, colours, [(word, hint text, hint emoji or flag code or None)])
+# The hint appears halfway through each countdown.
+WORD_SETS = {
+    "unscramble": ("unscramble", "THE WORDS!", "Unscramble the words! They get longer every round. Can you get all five?",
+                   ((255, 140, 90), ((110, 30, 70), (30, 12, 40))),
+                   [("PUZZLE", "you're watching one", None), ("RAINBOW", "seven colours", None), ("ELEPHANT", "an animal", None),
+                    ("CHOCOLATE", "a sweet treat", None), ("BASKETBALL", "a sport", None)]),
+    "words_animals": ("words_animals", "THE ANIMALS!", "Five scrambled animals. A picture clue appears halfway. Can you beat it before the clue?",
+                      ((140, 230, 120), ((30, 90, 50), (10, 30, 24))),
+                      [("ZEBRA", "it has stripes", "🦓"), ("RABBIT", "long ears", "🐰"), ("PENGUIN", "it loves the cold", "🐧"),
+                       ("KANGAROO", "it jumps", "🦘"), ("CROCODILE", "big teeth", "🐊")]),
+    "words_countries": ("words_countries", "THE COUNTRIES!", "Five scrambled countries. The flag appears halfway. Can you get it before the flag?",
+                        ((120, 200, 255), ((30, 50, 120), (12, 14, 44))),
+                        [("CHINA", "in Asia", "CN"), ("BRAZIL", "in South America", "BR"), ("GERMANY", "in Europe", "DE"),
+                         ("THAILAND", "in Asia", "TH"), ("INDONESIA", "thousands of islands", "ID")]),
+}
+
+
+
 def value(metric, code):
     return COUNTRIES[code][1 if metric == "people" else 2]
 
@@ -200,6 +270,13 @@ def check(p):
             x, y = value(p["metric"], a), value(p["metric"], b)
             assert max(x, y) / min(x, y) > 1.05, (a, b, x, y)
             assert amount(p["metric"], x) != amount(p["metric"], y), (a, b)
+    elif k == "quiz_facts":
+        rows = FACT_SETS[p["set"]][5]
+        assert len(rows) == 12 and len({r[2] for r in rows}) == 12
+    elif k == "quiz_words":
+        words = WORD_SETS[p["set"]][4]
+        assert len(words) == 5 and all(w.isalpha() and w.isupper() for w, _, _ in words)
+        assert [len(w) for w, _, _ in words] == sorted(len(w) for w, _, _ in words)
     elif k == "quiz_missing":
         assert [len(r["before"]) for r in p["rounds"]] == [6, 9, 12]
         for r in p["rounds"]:

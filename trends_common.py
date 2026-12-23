@@ -17,6 +17,8 @@ LABEL = {
     "quiz_flags": "Guess the flag",
     "quiz_higher": "Which country",
     "quiz_missing": "What's missing",
+    "quiz_facts": "Fact table",
+    "quiz_words": "Unscramble",
 }
 HASHTAGS = {
     "emoji_word": ["#puzzletwister", "#emojipuzzle", "#guesstheword", "#emojiquiz", "#brainteaser"],
@@ -31,8 +33,10 @@ HASHTAGS = {
     "quiz_flags": ["#puzzletwister", "#guesstheflag", "#flagquiz", "#geographyquiz", "#quiz"],
     "quiz_higher": ["#puzzletwister", "#geographyquiz", "#countries", "#geography", "#quiz"],
     "quiz_missing": ["#puzzletwister", "#memorygame", "#whatsmissing", "#memorychallenge", "#braintest"],
+    "quiz_facts": ["#puzzletwister", "#generalknowledge", "#quiz", "#funfacts", "#trivia"],
+    "quiz_words": ["#puzzletwister", "#wordgame", "#unscramble", "#wordpuzzle", "#braingames"],
 }
-QUIZ = ("quiz_flags", "quiz_higher", "quiz_missing")  # every answer is shown inside the reel
+QUIZ = ("quiz_flags", "quiz_higher", "quiz_missing", "quiz_facts", "quiz_words")  # every answer is shown inside the reel
 FOLLOW = "🔔 Follow @puzzledaily_123 for new puzzles every day."
 
 
@@ -147,6 +151,17 @@ def caption(data, p):
         head = (f"What's missing? #{n} 🧠 Memory game with 3 rounds!\n\n"
                 f"6, then 9, then 12 {what}. One disappears every time. Answers are in the video.\n\n")
         ask = "💬 How many did you get: 0, 1, 2 or 3? Comment your score!\n📤 Send this to a friend and test their memory.\n"
+    elif k == "quiz_facts":
+        import quiz_bank as Q
+        _, title, sub, col, _, rows = Q.FACT_SETS[p["set"]]
+        head = (f"{title.capitalize()} #{n} 🧠 {sub}\n\n"
+                f"12 clues from easy to tricky. Every answer is hidden until the pointer reaches it, so keep your own score!\n\n")
+        ask = "💬 Comment your score out of 12. Which one surprised you?\n📤 Send this to a friend and see who knows more.\n"
+    elif k == "quiz_words":
+        import quiz_bank as Q
+        head = (f"Unscramble {Q.WORD_SETS[p['set']][1].lower().rstrip('!')} #{n} 🔤 Can you get all 5?\n\n"
+                "The words get longer every round, and a clue appears halfway. Answers are in the video!\n\n")
+        ask = "💬 Comment your score out of 5. Did you beat the clue?\n📤 Send this to a friend and race them.\n"
     else:
         head = f"Riddle #{n} 🤔 Think before you answer!\n\n{p['question']}\n\n{opts}"
         ask = "💬 Comment A, B or C. Answer tomorrow!\n📤 Send this to someone who loves riddles.\n"
