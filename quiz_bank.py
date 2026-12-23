@@ -102,7 +102,13 @@ def value(metric, code):
 
 def make_flags(rng, n):
     """n = how many flag reels came before this one."""
-    title, hook, rows = FLAG_SETS[n % len(FLAG_SETS)]
+    if n < len(FLAG_SETS):
+        title, hook, rows = FLAG_SETS[n]
+    else:                            # every set shown once: mix them, keeping easy to impossible
+        title, hook, _ = FLAG_SETS[0]
+        rows = []
+        for k in range(5):
+            rows.append(rng.choice([x[2][k] for x in FLAG_SETS if x[2][k][0] not in {r[0] for r in rows}]))
     order = ([0, 1, 2] * 2)[:5]
     while True:                      # right answers spread over A, B, C, never the same twice running
         rng.shuffle(order)
@@ -162,13 +168,20 @@ def make_missing(rng, n):
     return {"kind": "quiz_missing", "theme": theme, "rounds": rounds}
 
 
-def make(rng, day, posts):
-    """The quiz for this day: flags, then countries, then memory, and round again."""
+def slots(day):
+    """Slot test from day 31 (25 Dec): which slots carry a quiz reel; the others get an odd-one grid.
+    Odd days 1 and 2, even days 3, so quizzes and grids both run at every time of day."""
+    return (1, 2) if day % 2 else (3,)
+
+
+def make(rng, day, slot, posts):
+    """The quiz for this day and slot. Each slot steps through flags, countries, memory, so every
+    type gets every time of day within 6 days and all three types run every 2 days."""
     seen = lambda k: [p for p in posts if p["kind"] == k]
-    turn = (day - 30) % 3
-    if turn == 0:
+    turn = (day - 31) // 2 + {1: 2, 2: 1, 3: 0}[slot] if day > 30 else 0
+    if turn % 3 == 0:
         return make_flags(rng, len(seen("quiz_flags")))
-    if turn == 1:
+    if turn % 3 == 1:
         old = seen("quiz_higher")
         return make_higher(rng, len(old), {frozenset(r) for p in old for r in p["rounds"]})
     return make_missing(rng, len(seen("quiz_missing")))

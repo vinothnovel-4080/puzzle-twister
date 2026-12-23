@@ -1,10 +1,12 @@
 """Extend trends.json so there are always DAYS_AHEAD days of trend posts ready.
 
-Rotation (from day 11):
+From day 31 (25 Dec) SLOT_TEST: quiz reels (quiz_bank.py: flags, countries, what's missing) and
+odd-one grids take turns in all three slots. Odd days: quiz, quiz, grid. Even days: grid, grid, quiz.
+
+Rotation before that (and with SLOT_TEST = False):
 Slot 1: odd-one emoji grid every other day (6x6 -> 7x7 -> 8x8), in between:
         emoji word -> count challenge -> spot the difference
-Slot 2: quiz reels from day 30: guess the flag -> which country -> what's missing (quiz_bank.py)
-        (old rotation, kept in S2_OLD: quick maths trap <-> memory test)
+Slot 2: quick maths trap (answer computed, wrong options = common mistakes) <-> memory test
 Slot 3: odd-one emoji grid every day from day 18 (grids are our best posts; #16 was the top reel)
         (old rotation, kept in S3_OLD: riddle -> riddle -> number sequence -> riddle)
 (number sequences fill in once the riddle bank runs out)
@@ -17,6 +19,7 @@ import quiz_bank as Q
 import trends_common as T
 
 DAYS_AHEAD = 10
+SLOT_TEST = True  # quiz reels and grids take turns in all three slots, to see what works where
 PSYCH = False  # Stroop and "first word you see" in slot 3; on hold for now
 
 # ---- hand-checked banks: (emojis, caption form, answer). Single code points only (no ZWJ). ----
@@ -325,16 +328,21 @@ def main():
     # Slot 1: an odd-one grid every other day, with the other visual puzzles in between.
     S1 = [emoji_word, odd_grid, make_count, odd_grid, make_spot_diff, odd_grid]
     S2_OLD = [math_trap, make_memory]
-    S2 = [lambda rng: Q.make(rng, day, posts + added)] * 2  # quiz reels; swap back to S2_OLD to undo
     # Psychology formats (Stroop, first word) are on hold: set PSYCH = True to bring them back.
     S3_OLD = [make_stroop, riddle, first_word, riddle] if PSYCH else [riddle, riddle, make_sequence, riddle]
-    S3 = [odd_grid] * 4  # a second odd-one grid every day (8:47 pm); swap back to S3_OLD to undo
+    S3 = [odd_grid] * 4
+    # Slot test: quiz reels and odd-one grids take turns in all three slots (see quiz_bank.slots).
+    # To go back to fixed slots, set SLOT_TEST = False.
     for day in range(last_day + 1, target + 1):
         rng = random.Random(f"puzzle-twister-{day}")
         i = day - 11
-        p1 = S1[i % len(S1)](rng)
-        p2 = S2[i % 2](rng)
-        p3 = S3[i % 4](rng)
+        if SLOT_TEST:
+            quiz = {}
+            for s in Q.slots(day):
+                quiz[s] = Q.make(rng, day, s, posts + added + list(quiz.values()))
+            p1, p2, p3 = (quiz.get(s) or odd_grid(rng) for s in (1, 2, 3))
+        else:
+            p1, p2, p3 = S1[i % len(S1)](rng), S2_OLD[i % 2](rng), S3[i % 4](rng)
         for slot, p in ((1, p1), (2, p2), (3, p3)):
             p = {"id": next_id, "day": day, "slot": slot, **p}
             if p.get("choices"):  # rotate the right answer through A, B, C so there's no pattern
