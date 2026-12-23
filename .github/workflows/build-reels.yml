@@ -15,6 +15,9 @@ on:
       - trend.py
       - trends.json
       - trends_common.py
+      - quiz.py
+      - quiz_bank.py
+      - "flags/**"
       - psych_samples.py
       - "brainbites/*.mp4"
       - "brainbites/*.jpg"

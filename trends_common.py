@@ -14,6 +14,9 @@ LABEL = {
     "spot_diff": "Spot the difference",
     "count_emoji": "Count challenge",
     "memory": "Memory test",
+    "quiz_flags": "Guess the flag",
+    "quiz_higher": "Which country",
+    "quiz_missing": "What's missing",
 }
 HASHTAGS = {
     "emoji_word": ["#puzzletwister", "#emojipuzzle", "#guesstheword", "#emojiquiz", "#brainteaser"],
@@ -25,7 +28,11 @@ HASHTAGS = {
     "spot_diff": ["#puzzletwister", "#spotthedifference", "#findthedifference", "#visualpuzzle", "#brainteaser"],
     "count_emoji": ["#puzzletwister", "#countchallenge", "#emojichallenge", "#visualpuzzle", "#brainteaser"],
     "memory": ["#puzzletwister", "#memorytest", "#memorychallenge", "#braintest", "#brainteaser"],
+    "quiz_flags": ["#puzzletwister", "#guesstheflag", "#flagquiz", "#geographyquiz", "#quiz"],
+    "quiz_higher": ["#puzzletwister", "#geographyquiz", "#countries", "#geography", "#quiz"],
+    "quiz_missing": ["#puzzletwister", "#memorygame", "#whatsmissing", "#memorychallenge", "#braintest"],
 }
+QUIZ = ("quiz_flags", "quiz_higher", "quiz_missing")  # every answer is shown inside the reel
 FOLLOW = "🔔 Follow @puzzledaily_123 for new puzzles every day."
 
 
@@ -55,6 +62,8 @@ def has_options(p):
 
 def answer_text(p):
     k = p["kind"]
+    if k in QUIZ:
+        return "shown in the reel"
     if k == "emoji_word":
         return p["answer"]
     if k == "odd_grid":
@@ -123,13 +132,28 @@ def caption(data, p):
         head = (f"Memory test #{n} 🧠 Look for 5 seconds, then answer!\n\n"
                 f"The grid disappears. {p['question']}\n\n{opts}")
         ask = "💬 Comment A, B or C. Answer tomorrow!\n📤 Send this to a friend and test their memory.\n"
+    elif k == "quiz_flags":
+        head = (f"{p['title'].capitalize()} #{n} 🌍 Can you get 5 out of 5?\n\n"
+                "5 flags, from easy to almost impossible. Answers are in the video, so keep your own score!\n\n")
+        ask = "💬 Comment your score out of 5. Be honest 😄\n📤 Send this to a friend and see who knows more flags.\n"
+    elif k == "quiz_higher":
+        q = "has more people" if p["metric"] == "people" else "is bigger"
+        src = "2024 population" if p["metric"] == "people" else "2022 land area"
+        head = (f"Which country {q}? #{n} 🌍 Watch out for round 5!\n\n"
+                f"5 rounds, 3 seconds each. Answers are in the video (World Bank, {src}).\n\n")
+        ask = "💬 Which one surprised you? Comment your score out of 5!\n📤 Send this to a friend who loves geography.\n"
+    elif k == "quiz_missing":
+        what = {"MIXED": "things", "ANIMALS": "animals", "FOOD": "foods"}[p["theme"]]
+        head = (f"What's missing? #{n} 🧠 Memory game with 3 rounds!\n\n"
+                f"6, then 9, then 12 {what}. One disappears every time. Answers are in the video.\n\n")
+        ask = "💬 How many did you get: 0, 1, 2 or 3? Comment your score!\n📤 Send this to a friend and test their memory.\n"
     else:
         head = f"Riddle #{n} 🤔 Think before you answer!\n\n{p['question']}\n\n{opts}"
         ask = "💬 Comment A, B or C. Answer tomorrow!\n📤 Send this to someone who loves riddles.\n"
     ask = p.get("ask", ask)  # per-post override, e.g. when the reveal isn't the next day
     prev = find(data, p["day"] - 1, p["slot"])
     reveal = ""
-    if prev:
+    if prev and prev["kind"] not in QUIZ:
         label = "Yesterday's meanings" if prev["kind"] == "first_word" else (
             "Why yesterday's test was hard" if prev["kind"] == "stroop" else "Yesterday's answer")
         reveal = f"✅ {label}: {answer_text(prev)}\n\n"

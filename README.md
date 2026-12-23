@@ -62,9 +62,10 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 | Slot | Time (IST) | Styles | Answers |
 |---|---|---|---|
 | 1 | 12:47 pm | Odd-one emoji grid every other day (6x6 → 7x7 → 8x8, ~9 s loop) · emoji word, count, spot the difference | Typed in the comments, no options |
-| 2 | 5:47 pm | Quick maths | A/B/C, shown when the countdown reaches 3 |
+| 2 | 5:47 pm | Quiz reels from day 30 (24 Dec): guess the flag → which country → what's missing (quick maths and memory test before) | All shown in the reel; people comment their score |
 | 3 | 8:47 pm | Odd-one emoji grid (daily from day 18; riddles before) | row and column, revealed next day |
 
+- `quiz.py` draws the quiz reels (30 fps animation); `quiz_bank.py` holds their flags, country figures (World Bank) and memory items; flag images are in `flags/`.
 - `trend.py` renders each reel (title, 10 s countdown with timer bar, end card), cover and caption into `trend/` on Pages.
 - `post_trend.py` + **Post trend puzzle** workflow post them, retrying every 10 minutes for about 80 minutes after each slot.
 - Day 1 is `start_date` in `trends.json` (or the repository variable `TREND_START_DATE`).
@@ -74,7 +75,9 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 ### Keeping the series going
 **Plan trend puzzles** runs every Sunday night (or by hand) and runs `gen_trends.py`, which adds days so about
 10 are always planned, commits `trends.json` and starts **Build reels**:
-- quick maths traps are generated; the right answer is calculated and wrong options come from common mistakes
+- quiz reels rotate flags, countries, memory; flag sets are hand-written, countries and memory rounds are generated
+  (to go back to maths and memory tests, use `S2_OLD` in `gen_trends.py`)
+- quick maths traps (paused) are generated; the right answer is calculated and wrong options come from common mistakes
 - odd-one grids are generated with a random position
 - emoji words and riddles come from hand-checked banks in `gen_trends.py`, never repeating;
   (riddles are paused while slot 3 runs a second odd-one grid every day)

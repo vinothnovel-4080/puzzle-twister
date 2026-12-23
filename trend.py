@@ -433,6 +433,8 @@ def build_loop(data, p):
     os.makedirs(tmp, exist_ok=True)
     hook, end = vo_lines(p)
     prev = T.find(data, p["day"] - 1, p["slot"])
+    if prev and prev["kind"] in T.QUIZ:      # quiz reels show their own answers
+        prev = None
     said = spoken_answer(prev) if prev else None
     intro = "Welcome to Puzzle Twister!" + (f" Yesterday's answer was {said}." if said else "")
     v_intro, v_hook, v_end = B.tts(intro, B.SPEED), B.tts(hook, B.SPEED), B.tts(end, B.SPEED)
@@ -465,6 +467,9 @@ def build_loop(data, p):
 
 
 def build(data, p):
+    if p["kind"] in T.QUIZ:
+        import quiz                          # drawn frame by frame, see quiz.py
+        return quiz.build(data, p)
     if p["kind"] == "odd_grid":
         return build_loop(data, p)
     acc = ACCENT[p["kind"]]
@@ -473,6 +478,8 @@ def build(data, p):
     os.makedirs(tmp, exist_ok=True)
     hook, end = vo_lines(p)
     prev = T.find(data, p["day"] - 1, p["slot"])
+    if prev and prev["kind"] in T.QUIZ:      # quiz reels show their own answers
+        prev = None
     said = spoken_answer(prev) if prev else None
     intro = "Welcome to Puzzle Twister!" + (f" Yesterday's answer was {said}." if said else "")
     v_intro, v_hook, v_end = B.tts(intro, B.SPEED), B.tts(hook, B.SPEED), B.tts(end, B.SPEED)
@@ -527,9 +534,19 @@ def main():
     only = {int(a) for a in sys.argv[1:]}
     # Posts already published don't need their files any more; build yesterday onwards.
     first = -10**6 if os.environ.get("TREND_BUILD_ALL") else T.today_day(data) - 1
-    for p in data["posts"]:
-        if (only and p["id"] in only) or (not only and p["day"] >= first):
+    todo = [p for p in data["posts"] if (only and p["id"] in only) or (not only and p["day"] >= first)]
+    # Quiz reels are animated and slow to draw, so they run side by side in their own processes.
+    ids = [str(p["id"]) for p in todo if p["kind"] in T.QUIZ]
+    n = min(len(ids), max(1, (os.cpu_count() or 2) - 1))
+    jobs = [subprocess.Popen([sys.executable, os.path.join(HERE, "quiz.py"), *ids[k::n]]) for k in range(n)]
+    for p in todo:
+        if p["kind"] not in T.QUIZ:
             build(data, p)
+    if any([j.wait() for j in jobs]):
+        raise SystemExit("a quiz reel failed to build")
+    missing = [T.file_stem(p) for p in todo if not os.path.exists(os.path.join(OUT, T.file_stem(p) + ".mp4"))]
+    if missing:
+        raise SystemExit(f"not built: {missing}")
 
 
 if __name__ == "__main__":
