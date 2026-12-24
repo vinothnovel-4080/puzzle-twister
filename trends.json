@@ -121,6 +121,9 @@
     {"id": 117, "day": 39, "slot": 3, "kind": "odd_grid", "base": "😁", "odd": "😄", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 5, "odd_col": 3},
     {"id": 118, "day": 40, "slot": 1, "kind": "odd_grid", "base": "😀", "odd": "😃", "emoji": true, "name": "face", "rows": 8, "cols": 8, "odd_row": 5, "odd_col": 4},
     {"id": 119, "day": 40, "slot": 2, "kind": "odd_grid", "base": "🕐", "odd": "🕑", "emoji": true, "name": "clock", "rows": 6, "cols": 6, "odd_row": 2, "odd_col": 4},
-    {"id": 120, "day": 40, "slot": 3, "kind": "quiz_higher", "metric": "people", "rounds": [["CN", "BR"], ["AU", "NP"], ["PK", "RU"], ["IT", "TZ"], ["DE", "CD"]]}
+    {"id": 120, "day": 40, "slot": 3, "kind": "quiz_higher", "metric": "people", "rounds": [["CN", "BR"], ["AU", "NP"], ["PK", "RU"], ["IT", "TZ"], ["DE", "CD"]]},
+    {"id": 121, "day": 41, "slot": 1, "kind": "quiz_higher", "metric": "people", "rounds": [["ET", "US"], ["BD", "EG"], ["IT", "MG"], ["FR", "CA"], ["JP", "KE"]]},
+    {"id": 122, "day": 41, "slot": 2, "kind": "quiz_flags", "title": "AFRICAN FLAGS", "hook": "How well do you know Africa? Five flags, and the last one is almost impossible!", "rounds": [{"flag": "ZA", "choices": ["Kenya", "South Africa", "Egypt"], "answer": "South Africa"}, {"flag": "NG", "choices": ["Ghana", "Algeria", "Nigeria"], "answer": "Nigeria"}, {"flag": "GH", "choices": ["Ghana", "Ethiopia", "Cameroon"], "answer": "Ghana"}, {"flag": "MZ", "choices": ["Angola", "Mozambique", "Zambia"], "answer": "Mozambique"}, {"flag": "LS", "choices": ["Lesotho", "Eswatini", "Botswana"], "answer": "Lesotho"}]},
+    {"id": 123, "day": 41, "slot": 3, "kind": "odd_grid", "base": "😴", "odd": "😪", "emoji": true, "name": "face", "rows": 7, "cols": 7, "odd_row": 3, "odd_col": 6}
   ]
 }
