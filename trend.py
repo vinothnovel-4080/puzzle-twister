@@ -258,6 +258,16 @@ def panel_comment(img, p, acc):
     paste_emoji(img, icon, RW / 2, 1550, 140)
 
 
+def panel_end(img, p, acc):
+    """Odd-one grids, last frame: what to comment, and the follow button."""
+    d = ImageDraw.Draw(img)
+    panel_box(d, acc)
+    R.ctext(d, RW / 2, 1285, "COMMENT ROW + COLUMN", R.font(R.BOLD, 62), acc)
+    R.ctext(d, RW / 2, 1375, "like  2, 5", R.font(R.BOLD, 52), R.WHITE)
+    R.ctext(d, RW / 2, 1468, "New puzzles every day", R.font(R.SEMI, 42), R.WHITE)
+    follow_pill(img, 1565)
+
+
 def panel_teaser(img, p, acc):
     d = ImageDraw.Draw(img)
     panel_box(d, acc)
@@ -279,6 +289,17 @@ def panel_choices(img, p, acc):
         d.ellipse([cx - 42, 1330, cx + 42, 1414], fill=acc)
         R.ctext(d, cx, 1374, letter, R.font(R.BOLD, 48), R.WHITE)
         paste_emoji(img, e, cx, 1545, 150)
+
+
+def follow_pill(img, cy, k=1.0):
+    """The "follow the page" button shown at the end of every reel; k grows it from 0 to 1."""
+    if k < 0.1:
+        return
+    d = ImageDraw.Draw(img)
+    w, h = 400 * k, 58 * k
+    d.rounded_rectangle([RW / 2 - w, cy - h, RW / 2 + w, cy + h], radius=int(h), fill=(235, 50, 95),
+                        outline=R.WHITE, width=5)
+    R.ctext(d, RW / 2, cy, "FOLLOW @puzzledaily_123", R.font(R.BOLD, max(8, int(50 * k))), R.WHITE)
 
 
 # ---------------- frames ----------------
@@ -453,7 +474,7 @@ def build_loop(data, p):
         frame(p, acc, top_count(n, acc), bottom, panel_comment, timer=(n, N)).save(fp)
         segs.append((fp, 1.0))
     fp = os.path.join(tmp, "end.png")
-    frame(p, acc, top_end(acc, "odd_grid"), "SEND THIS TO A FRIEND", panel_comment).save(fp)
+    frame(p, acc, top_end(acc, "odd_grid"), "SEND THIS TO A FRIEND", panel_end).save(fp)
     segs.append((fp, C))
     audio = os.path.join(tmp, "mix.wav")
     mix(pl, audio, p["id"])

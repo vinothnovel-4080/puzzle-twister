@@ -4,7 +4,7 @@
   quiz_missing  what's missing, 3 memory rounds
   quiz_facts    fact table: 12 clues, each answer hidden under a strip and revealed in turn
   quiz_words    unscramble the word: 5 rounds, a picture clue halfway, letters fly into place
-Every answer is shown in the reel, and it ends with "comment your score".
+Every answer is shown in the reel, and it ends with "comment your score" and "follow for new puzzles".
 
 Every frame is drawn (30 fps), so cards pop in, timers run smoothly and scores count up.
 trend.py calls build(); to draw some by hand: python quiz.py <post id ...> [--stills]
@@ -249,6 +249,24 @@ class Reel:
         print(f"{self.name}: {self.t:.1f}s -> {mp4}", flush=True)
 
 
+def ending(r, line, outro, y=1560, late=None):
+    """Last scene: ask for the score, then the follow button pops in as the voice asks to follow.
+    late: what to draw once the button is there, when it has to take something's place."""
+    ask = say("Follow for new puzzles every day!")
+    at = 0.15 + secs(line) + 0.2
+
+    def draw(t):
+        if t < at - 0.1:
+            return outro(t)
+        img = (late or outro)(t)
+        TR.follow_pill(img, y, ease((t - at + 0.1) / 0.35))
+        return img
+    r.voice(line, 0.15)
+    r.voice(ask, at)
+    r.sound(pop(), at - 0.1)
+    r.scene(at + secs(ask) + 0.6, draw, 0.9)
+
+
 # ---------------- 1. guess the flag ----------------
 def flag_img(code, w=700, h=440):
     im = Image.open(os.path.join(FLAGS, code + ".png")).convert("RGBA")
@@ -334,8 +352,7 @@ def flags(p):
         text(img, W / 2, 1330, "COMMENT YOUR SCORE", int(66 * k) + 1, acc)
         text(img, W / 2, 1425, "and challenge a friend", 46)
         return img
-    r.voice(end, 0.15)
-    r.scene(secs(end) + 0.7, outro)
+    ending(r, end, outro)
     return r
 
 
@@ -431,8 +448,7 @@ def higher(p):
         text(img, W / 2, 1400, "and send this to a friend", 46)
         text(img, W / 2, 1480, h["source"], 30, mix_col(WHITE, bg[1], 0.35), path=R.SEMI)
         return img
-    r.voice(end, 0.15)
-    r.scene(secs(end) + 0.7, outro)
+    ending(r, end, outro, 1590)
     return r
 
 
@@ -536,8 +552,7 @@ def missing(p):
         text(img, W / 2, 1330, "COMMENT YOUR SCORE", int(66 * ease(t / 0.35)) + 1, acc)
         text(img, W / 2, 1425, "and challenge a friend", 46)
         return img
-    r.voice(end, 0.15)
-    r.scene(secs(end) + 0.7, outro)
+    ending(r, end, outro)
     return r
 
 
@@ -651,9 +666,14 @@ def facts(key="facts", stem=None):
         header(img, "HOW MANY DID", "YOU GET? COMMENT /12", acc, 250)
         table(img, shown)
         return img
+
+    def late(t):                                  # the table fills the screen: follow button goes on top
+        img = background(*bg)
+        text(img, W / 2, 190, "NEW PUZZLES EVERY DAY", 66)
+        table(img, shown)
+        return img
     r.sound(ding())
-    r.voice(end, 0.15)
-    r.scene(secs(end) + 0.8, outro)
+    ending(r, end, outro, 305, late)
     return r
 
 
@@ -759,8 +779,7 @@ def unscramble(key="unscramble", stem=None):
         text(img, W / 2, 1330, "COMMENT YOUR SCORE", int(66 * ease(t / 0.35)) + 1, acc)
         text(img, W / 2, 1425, "and challenge a friend", 46)
         return img
-    r.voice(end, 0.15)
-    r.scene(secs(end) + 0.7, outro)
+    ending(r, end, outro)
     return r
 
 
