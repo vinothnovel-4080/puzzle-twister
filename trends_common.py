@@ -137,7 +137,7 @@ def caption(data, p):
                 f"The grid disappears. {p['question']}\n\n{opts}")
         ask = "💬 Comment A, B or C. Answer tomorrow!\n📤 Send this to a friend and test their memory.\n"
     elif k == "quiz_flags":
-        head = (f"{p['title'].capitalize()} #{n} 🌍 Can you get 5 out of 5?\n\n"
+        head = (f"{p['title'].capitalize().replace('Middle east', 'Middle East')} #{n} 🌍 Can you get 5 out of 5?\n\n"
                 "5 flags, from easy to almost impossible. Answers are in the video, so keep your own score!\n\n")
         ask = "💬 Comment your score out of 5. Be honest 😄\n📤 Send this to a friend and see who knows more flags.\n"
     elif k == "quiz_higher":

@@ -1,4 +1,4 @@
-"""Content for the 5:47 pm quiz reels (guess the flag, which country has more, what's missing).
+"""Content for the quiz reels (flags, countries, what's missing, fact tables, unscramble).
 Stdlib only: gen_trends.py uses it to plan, quiz.py to draw.
 
 Figures: World Bank API. Population SP.POP.TOTL (2024), land area AG.LND.TOTL.K2 (2022, sq km).
@@ -41,6 +41,39 @@ FLAG_SETS = [
      [("BR", "Brazil", "Colombia", "Argentina"), ("AR", "Argentina", "Honduras", "Guatemala"),
       ("UY", "Uruguay", "Paraguay", "Chile"), ("BZ", "Belize", "Haiti", "Costa Rica"),
       ("SR", "Suriname", "Guyana", "Bolivia")]),
+    # added 25 Dec for the daily flag quiz
+    ("FLAGS WITH A CROSS", "There's a cross on every one of these flags! Can you name all five countries?",
+     [("CH", "Switzerland", "Denmark", "Austria"), ("SE", "Sweden", "Finland", "Iceland"),
+      ("NO", "Norway", "Iceland", "Denmark"), ("GE", "Georgia", "England", "Malta"),
+      ("TO", "Tonga", "Samoa", "Fiji")]),
+    ("STAR FLAGS", "There's at least one star on every flag! Can you get five out of five?",
+     [("US", "United States", "Liberia", "Malaysia"), ("CU", "Cuba", "Chile", "Panama"),
+      ("SO", "Somalia", "Vietnam", "Djibouti"), ("BI", "Burundi", "Togo", "Rwanda"),
+      ("FM", "Micronesia", "Tuvalu", "Palau")]),
+    ("MIDDLE EAST FLAGS", "How well do you know the Middle East? Five flags, and they get harder every time!",
+     [("SA", "Saudi Arabia", "Pakistan", "Iran"), ("AE", "UAE", "Kuwait", "Iraq"),
+      ("QA", "Qatar", "Bahrain", "Lebanon"), ("JO", "Jordan", "Syria", "Kuwait"),
+      ("OM", "Oman", "Yemen", "Iran")]),
+    ("CARIBBEAN FLAGS", "Beaches, sunshine, and five tricky flags! How many can you name?",
+     [("DO", "Dominican Republic", "Cuba", "Haiti"), ("TT", "Trinidad and Tobago", "Jamaica", "Haiti"),
+      ("BB", "Barbados", "Bahamas", "Grenada"), ("LC", "Saint Lucia", "Barbados", "Bahamas"),
+      ("KN", "Saint Kitts and Nevis", "Antigua and Barbuda", "Dominica")]),
+    ("THREE STRIPES", "Three stripes, and nothing else! Can you tell these five flags apart?",
+     [("DE", "Germany", "Belgium", "Austria"), ("NL", "Netherlands", "France", "Hungary"),
+      ("BG", "Bulgaria", "Hungary", "Italy"), ("AM", "Armenia", "Colombia", "Lithuania"),
+      ("GA", "Gabon", "Sierra Leone", "Guinea")]),
+    ("SUN AND MOON FLAGS", "There's a sun or a moon on every one of these flags! Can you name all five countries?",
+     [("TR", "Turkey", "Tunisia", "Azerbaijan"), ("MY", "Malaysia", "Indonesia", "Pakistan"),
+      ("PH", "Philippines", "Nepal", "Bangladesh"), ("NA", "Namibia", "Tanzania", "Rwanda"),
+      ("KG", "Kyrgyzstan", "Kazakhstan", "Mongolia")]),
+    ("TINY COUNTRIES", "Tiny countries, tricky flags! Can you get five out of five?",
+     [("SG", "Singapore", "Indonesia", "Monaco"), ("MT", "Malta", "Poland", "Monaco"),
+      ("AD", "Andorra", "Moldova", "Romania"), ("SM", "San Marino", "Slovenia", "Monaco"),
+      ("TV", "Tuvalu", "Fiji", "Palau")]),
+    ("UNUSUAL FLAGS", "No other flags look like these! Can you name all five countries?",
+     [("NP", "Nepal", "Bhutan", "Switzerland"), ("CY", "Cyprus", "Kosovo", "Malta"),
+      ("AL", "Albania", "Montenegro", "Serbia"), ("SZ", "Eswatini", "Kenya", "Lesotho"),
+      ("BN", "Brunei", "Thailand", "Bhutan")]),
 ]
 
 # code: (name on screen, people, land sq km)
@@ -170,15 +203,15 @@ def value(metric, code):
     return COUNTRIES[code][1 if metric == "people" else 2]
 
 
-def make_flags(rng, n):
-    """n = how many flag reels came before this one."""
+def make_flags(rng, old):
+    """old = the flag reels before this one."""
+    n = len(old)
     if n < len(FLAG_SETS):
         title, hook, rows = FLAG_SETS[n]
     else:                            # every set shown once: mix them, keeping easy to impossible
         title, hook, _ = FLAG_SETS[0]
-        rows = []
-        for k in range(5):
-            rows.append(rng.choice([x[2][k] for x in FLAG_SETS if x[2][k][0] not in {r[0] for r in rows}]))
+        recent = {r["flag"] for p in old[-8:] for r in p["rounds"]}      # no flag comes back within 8 reels
+        rows = [rng.choice([x[2][k] for x in FLAG_SETS if x[2][k][0] not in recent]) for k in range(5)]
     order = ([0, 1, 2] * 2)[:5]
     while True:                      # right answers spread over A, B, C, never the same twice running
         rng.shuffle(order)
@@ -238,21 +271,21 @@ def make_missing(rng, n):
     return {"kind": "quiz_missing", "theme": theme, "rounds": rounds}
 
 
-def slots(day):
-    """Slot test from day 31 (25 Dec): which slots carry a quiz reel; the others get an odd-one grid.
-    Odd days 1 and 2, even days 3, so quizzes and grids both run at every time of day."""
-    return (1, 2) if day % 2 else (3,)
-
-
-def make(rng, day, slot, posts):
-    """The quiz for this day and slot. Each slot steps through flags, countries, memory, so every
-    type gets every time of day within 6 days and all three types run every 2 days."""
+def make_other(rng, posts):
+    """The 12:47 pm quiz: a fact table or unscramble set that hasn't run yet, every other day;
+    in between, which country has more and what's missing take turns."""
     seen = lambda k: [p for p in posts if p["kind"] == k]
-    turn = (day - 31) // 2 + {1: 2, 2: 1, 3: 0}[slot] if day > 30 else 0
-    if turn % 3 == 0:
-        return make_flags(rng, len(seen("quiz_flags")))
-    if turn % 3 == 1:
-        old = seen("quiz_higher")
+    used = {p["set"] for p in posts if "set" in p}
+    facts = [("quiz_facts", s) for s in FACT_SETS if s not in used]
+    words = [("quiz_words", s) for s in WORD_SETS if s not in used]
+    last = max(posts, key=lambda p: (p["day"], p["slot"]))["day"] if posts else 0
+    before = [p for p in posts if p["day"] == last and p["slot"] == 1]
+    if (facts or words) and not (before and "set" in before[0]):
+        table = facts and (not words or len(seen("quiz_facts")) <= len(seen("quiz_words")))
+        kind, name = (facts if table else words)[0]
+        return {"kind": kind, "set": name}
+    old = seen("quiz_higher")
+    if len(old) <= len(seen("quiz_missing")):
         return make_higher(rng, len(old), {frozenset(r) for p in old for r in p["rounds"]})
     return make_missing(rng, len(seen("quiz_missing")))
 

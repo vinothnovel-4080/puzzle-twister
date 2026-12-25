@@ -1,9 +1,12 @@
 """Extend trends.json so there are always DAYS_AHEAD days of trend posts ready.
 
-From day 31 (25 Dec) SLOT_TEST: quiz reels (quiz_bank.py: flags, countries, what's missing) and
-odd-one grids take turns in all three slots. Odd days: quiz, quiz, grid. Even days: grid, grid, quiz.
+From day 33 (27 Dec), with DAILY_FLAGS (#81 and #89 got the most likes):
+Slot 1: the other quizzes in turn (quiz_bank.make_other)
+Slot 2: guess the flag
+Slot 3: odd-one emoji grid
+(days 31-32 were a slot test, with quizzes and grids taking turns in all three slots)
 
-Rotation before that (and with SLOT_TEST = False):
+Rotation before that (and with DAILY_FLAGS = False):
 Slot 1: odd-one emoji grid every other day (6x6 -> 7x7 -> 8x8), in between:
         emoji word -> count challenge -> spot the difference
 Slot 2: quick maths trap (answer computed, wrong options = common mistakes) <-> memory test
@@ -19,7 +22,7 @@ import quiz_bank as Q
 import trends_common as T
 
 DAYS_AHEAD = 10
-SLOT_TEST = True  # quiz reels and grids take turns in all three slots, to see what works where
+DAILY_FLAGS = True  # other quizzes at 12:47, flags at 5:47, grids at 8:47
 PSYCH = False  # Stroop and "first word you see" in slot 3; on hold for now
 
 # ---- hand-checked banks: (emojis, caption form, answer). Single code points only (no ZWJ). ----
@@ -331,16 +334,14 @@ def main():
     # Psychology formats (Stroop, first word) are on hold: set PSYCH = True to bring them back.
     S3_OLD = [make_stroop, riddle, first_word, riddle] if PSYCH else [riddle, riddle, make_sequence, riddle]
     S3 = [odd_grid] * 4
-    # Slot test: quiz reels and odd-one grids take turns in all three slots (see quiz_bank.slots).
-    # To go back to fixed slots, set SLOT_TEST = False.
     for day in range(last_day + 1, target + 1):
         rng = random.Random(f"puzzle-twister-{day}")
         i = day - 11
-        if SLOT_TEST:
-            quiz = {}
-            for s in Q.slots(day):
-                quiz[s] = Q.make(rng, day, s, posts + added + list(quiz.values()))
-            p1, p2, p3 = (quiz.get(s) or odd_grid(rng) for s in (1, 2, 3))
+        if DAILY_FLAGS:
+            before = posts + added
+            p1 = Q.make_other(rng, before)
+            p2 = Q.make_flags(rng, [p for p in before if p["kind"] == "quiz_flags"])
+            p3 = odd_grid(rng)
         else:
             p1, p2, p3 = S1[i % len(S1)](rng), S2_OLD[i % 2](rng), S3[i % 4](rng)
         for slot, p in ((1, p1), (2, p2), (3, p3)):

@@ -65,9 +65,9 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 | 2 | 5:47 pm | Quick maths and memory test before 24 Dec | A/B/C, shown when the countdown reaches 3 |
 | 3 | 8:47 pm | Odd-one emoji grid (daily from day 18; riddles before) | row and column, revealed next day |
 
-- **Slot test from 25 Dec (day 31):** quiz reels (guess the flag, which country, what's missing) and odd-one grids take turns
-  in all three slots. Odd days: quiz, quiz, grid. Even days: grid, grid, quiz. Switch off with `SLOT_TEST` in `gen_trends.py`.
-  The table above is the rotation without the test.
+- **From 27 Dec (day 33):** 12:47 pm the other quizzes in turn (fact table, unscramble, which country, what's missing),
+  5:47 pm guess the flag every day, 8:47 pm odd-one grid every day. Switch off with `DAILY_FLAGS` in `gen_trends.py`;
+  the table above is the rotation without it. (25-26 Dec: a slot test, quizzes and grids in all three slots.)
 - **New types, 23-28 Dec:** fact tables (12 clues, answers revealed one by one) and unscramble the words (5 rounds,
   picture clue halfway), one a day, alternating 8:47 pm and 5:47 pm. Sets are in `quiz_bank.py` (`FACT_SETS`, `WORD_SETS`);
   add new sets there and point posts at them with `"set"`.
