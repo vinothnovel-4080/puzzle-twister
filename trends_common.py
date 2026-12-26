@@ -19,8 +19,10 @@ LABEL = {
     "quiz_missing": "What's missing",
     "quiz_facts": "Fact table",
     "quiz_words": "Unscramble",
+    "wish": "Festive wish",
 }
 HASHTAGS = {
+    "wish": ["#happynewyear", "#newyear2027", "#happynewyear2027", "#newyearwishes", "#puzzletwister"],
     "emoji_word": ["#puzzletwister", "#emojipuzzle", "#guesstheword", "#emojiquiz", "#brainteaser"],
     "odd_grid": ["#puzzletwister", "#findtheoddone", "#spotthedifference", "#visualpuzzle", "#brainteaser"],
     "math": ["#puzzletwister", "#mathpuzzle", "#quickmaths", "#mathchallenge", "#brainteaser"],
@@ -36,7 +38,7 @@ HASHTAGS = {
     "quiz_facts": ["#puzzletwister", "#generalknowledge", "#quiz", "#funfacts", "#trivia"],
     "quiz_words": ["#puzzletwister", "#wordgame", "#unscramble", "#wordpuzzle", "#braingames"],
 }
-QUIZ = ("quiz_flags", "quiz_higher", "quiz_missing", "quiz_facts", "quiz_words")  # every answer is shown inside the reel
+QUIZ = ("wish", "quiz_flags", "quiz_higher", "quiz_missing", "quiz_facts", "quiz_words")  # every answer is shown inside the reel
 FOLLOW = "🔔 Follow @puzzledaily_123 for new puzzles every day."
 
 
@@ -151,6 +153,11 @@ def caption(data, p):
         head = (f"What's missing? #{n} 🧠 Memory game with 3 rounds!\n\n"
                 f"6, then 9, then 12 {what}. One disappears every time. Answers are in the video.\n\n")
         ask = "💬 How many did you get: 0, 1, 2 or 3? Comment your score!\n📤 Send this to a friend and test their memory.\n"
+    elif k == "wish":                  # a greeting, not a puzzle: no number, no answer
+        head = ("Happy New Year 2027 from Puzzle Twister! 🎆✨\n\n"
+                "Thank you for solving, guessing and commenting with us all year. "
+                "Wishing you happiness, good health and success in 2027 🥳\n\n")
+        ask = "💬 What's your wish for 2027? Tell us in the comments 👇\n📤 Send this to someone you love.\n"
     elif k == "quiz_facts":
         import quiz_bank as Q
         _, title, sub, col, _, rows = Q.FACT_SETS[p["set"]]

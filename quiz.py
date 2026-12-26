@@ -204,7 +204,7 @@ class Reel:
     def audio(self, path):
         n = int(self.t * SR)
         B.TOTAL = self.t
-        m = B.music(self.seed)
+        m = self.music(self.t) if getattr(self, "music", None) else B.music(self.seed)
         m = np.pad(m, (0, max(0, n - len(m))))[:n]
         m = m / np.max(np.abs(m)) * 0.26
         vo, fx = np.zeros(n, np.float32), np.zeros(n, np.float32)
@@ -249,10 +249,10 @@ class Reel:
         print(f"{self.name}: {self.t:.1f}s -> {mp4}", flush=True)
 
 
-def ending(r, line, outro, y=1560, late=None):
+def ending(r, line, outro, y=1560, late=None, voice=None):
     """Last scene: ask for the score, then the follow button pops in as the voice asks to follow.
     late: what to draw once the button is there, when it has to take something's place."""
-    ask = say("Follow for new puzzles every day!")
+    ask = (voice or say)("Follow for new puzzles every day!")
     at = 0.15 + secs(line) + 0.2
 
     def draw(t):
@@ -783,7 +783,261 @@ def unscramble(key="unscramble", stem=None):
     return r
 
 
-MAKE = {"quiz_flags": flags, "quiz_higher": higher, "quiz_missing": missing,
+# ---------------- 6. New Year wish (no puzzle) ----------------
+FIRE = [(255, 90, 90), (255, 210, 70), (120, 220, 255), (190, 120, 255), (120, 255, 160), (255, 150, 220)]
+
+
+def fireworks(img, t, bursts):
+    """bursts: (start, x, y, colour index). Sparks fly out, slow down, fall and fade."""
+    d = ImageDraw.Draw(img)
+    for k, (t0, x, y, c) in enumerate(bursts):
+        a = t - t0
+        if not 0 <= a < 1.6:
+            continue
+        col, fade = FIRE[c % len(FIRE)], max(0, 1 - a / 1.6)
+        for j in range(36):
+            ang = j / 36 * 2 * math.pi + k
+            dist = 260 * (1 - math.exp(-a * 3.2)) * (0.75 + 0.25 * ((j * 7) % 5) / 4)
+            px, py = x + math.cos(ang) * dist, y + math.sin(ang) * dist + 120 * a * a
+            r = 7 * fade + 1
+            d.ellipse([px - r, py - r, px + r, py + r], fill=mix_col((20, 20, 40), col, fade))
+
+
+def party_music(total, seed=27):
+    """Bright festive music for the wishes: 124 bpm, major key, bell tune, claps and a shaker."""
+    bpm, root = 124, 293.66                       # D major
+    beat = 60 / bpm
+    buf = np.zeros(int((total + 2) * SR), np.float32)
+    rng = np.random.default_rng(seed)
+    prog = [(0, 4, 7), (7, 11, 14), (9, 12, 16), (5, 9, 12)]   # I V vi IV
+    tune = [0, 2, 1, 2, 3, 2, 1, 0]                # a bouncy bell line over each chord
+    hz = lambda s: root * 2 ** (s / 12)
+    clap = rng.standard_normal(int(0.12 * SR)).astype(np.float32)
+    clap = np.diff(clap, prepend=0) * np.exp(-np.arange(len(clap)) / SR * 35)
+    shake = rng.standard_normal(int(0.04 * SR)).astype(np.float32)
+    shake = np.diff(shake, prepend=0) * np.exp(-np.arange(len(shake)) / SR * 120)
+    t, bar = 0.0, 0
+    while t < total + 1:
+        ch = prog[bar % 4]
+        tones = [hz(x) for x in ch] + [hz(ch[0] + 12)]
+        for b in range(4):
+            at = t + b * beat
+            B.add(buf, 0.55 * B.note(hz(ch[0] - 24), beat * 0.5, "bass"), at)
+            B.add(buf, 0.35 * B.note(hz(ch[0] - 12), beat * 0.4, "bass"), at + beat / 2)
+            for k in range(2):
+                f = tones[tune[(b * 2 + k + bar) % 8]] * 2
+                B.add(buf, 0.20 * B.note(f, beat * 0.9, "bell"), at + k * beat / 2)
+            for k in range(4):
+                B.add(buf, 0.07 * shake, at + k * beat / 4)
+            if b % 2:
+                B.add(buf, 0.22 * clap, at)
+            B.add(buf, 0.10 * (B.note(tones[1], beat, "pluck") + B.note(tones[2], beat, "pluck")), at)
+        t += 4 * beat
+        bar += 1
+    return buf
+
+
+def cheer(s):
+    """The wishes' voice: Bella, brighter and a little faster than the puzzle voice."""
+    return say(s, "af_bella", 1.14)
+
+
+PARTY = [(255, 64, 129), (255, 171, 64), (255, 235, 59), (105, 240, 174), (64, 196, 255), (179, 136, 255), (255, 255, 255)]
+
+
+def confetti(img, t, n=110, seed=5):
+    """Colourful paper pieces falling, swaying and spinning."""
+    rng, d = random.Random(seed), ImageDraw.Draw(img)
+    for _ in range(n):
+        x0, sp, ph = rng.uniform(0, W), rng.uniform(160, 330), rng.uniform(0, 6.3)
+        w, h, col, spin = rng.uniform(14, 26), rng.uniform(8, 14), rng.choice(PARTY), rng.uniform(2, 6)
+        y = (rng.uniform(-H, H) + sp * t) % (H + 80) - 40
+        x = x0 + 40 * math.sin(t * 1.6 + ph)
+        a, sq = t * spin + ph, abs(math.cos(t * spin * 0.7 + ph))      # flips as it falls
+        pts = [(x + math.cos(a) * dx * w / 2 - math.sin(a) * dy * h / 2 * sq,
+                y + math.sin(a) * dx * w / 2 + math.cos(a) * dy * h / 2 * sq) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        d.polygon(pts, fill=col)
+
+
+def balloons(img, t, seed=9, n=8, start=0.0):
+    rng, d = random.Random(seed), ImageDraw.Draw(img)
+    for i in range(n):
+        x, sp, col, ph = rng.uniform(80, W - 80), rng.uniform(260, 420), rng.choice(PARTY[:6]), rng.uniform(0, 6.3)
+        y = H + 150 + rng.uniform(0, 500) - sp * max(0, t - start)
+        if y < -200:
+            continue
+        x += 30 * math.sin(t * 1.4 + ph)
+        d.line([(x, y + 95), (x + 12 * math.sin(t * 2 + ph), y + 260)], fill=(255, 255, 255), width=3)
+        d.ellipse([x - 62, y - 80, x + 62, y + 90], fill=col)
+        d.polygon([(x - 10, y + 100), (x + 10, y + 100), (x, y + 86)], fill=col)
+        d.ellipse([x - 38, y - 55, x - 14, y - 15], fill=mix_col(col, WHITE, 0.6))
+
+
+def pop_text(img, cx, cy, s, size, fill, stroke=(60, 20, 90), maxw=980):
+    """Big text with a dark outline and a drop shadow, so it reads on bright colours."""
+    d = ImageDraw.Draw(img)
+    f = fit(d, s, size, maxw)
+    sw = max(2, f.size // 14)
+    d.text((cx + sw, cy + sw * 1.5), s, font=f, fill=(40, 10, 60), anchor="mm", stroke_width=sw, stroke_fill=(40, 10, 60))
+    d.text((cx, cy), s, font=f, fill=fill, anchor="mm", stroke_width=sw, stroke_fill=stroke)
+
+
+def sparks(img, t, bursts):
+    """Fireworks that stay bright on a colourful sky: sparks shrink instead of darkening."""
+    d = ImageDraw.Draw(img)
+    for k, (t0, x, y, c) in enumerate(bursts):
+        a = t - t0
+        if not 0 <= a < 1.5:
+            continue
+        col, fade = PARTY[c % 6], 1 - a / 1.5
+        for j in range(40):
+            ang = j / 40 * 2 * math.pi + k
+            dist = 280 * (1 - math.exp(-a * 3.4)) * (0.7 + 0.3 * ((j * 7) % 5) / 4)
+            px, py = x + math.cos(ang) * dist, y + math.sin(ang) * dist + 110 * a * a
+            r = 9 * fade + 1
+            d.ellipse([px - r, py - r, px + r, py + r], fill=col)
+            if j % 2:
+                d.ellipse([px - r / 2, py - r / 2, px + r / 2, py + r / 2], fill=WHITE)
+
+
+DIGIT = [(255, 64, 129), (255, 235, 59), (105, 240, 174), (64, 196, 255)]
+
+
+def year(img, cy, roll, size=250):
+    """'2026' -> '2027', each digit its own colour; the last digit rolls up like a counter (roll 0..1)."""
+    gap = size * 0.7
+    xs = [W / 2 + (i - 1.5) * gap for i in range(4)]
+    for x, ch, col in zip(xs[:3], "202", DIGIT):
+        pop_text(img, x, cy, ch, size, col)
+    e = roll * roll * (3 - 2 * roll)
+    cw, chh = int(gap) + 40, int(size * 1.35)
+    layer = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+    for s, dy in (("6", -e * chh), ("7", (1 - e) * chh)):
+        pop_text(layer, cw / 2, chh / 2 + dy, s, size, DIGIT[3] + (255,), (60, 20, 90, 255))
+    img.paste(layer, (int(xs[3] - cw / 2), int(cy - chh / 2)), layer)
+
+
+def newyear_wish(p):
+    r = Reel(T.file_stem(p), 2027)
+    r.music = party_music
+    look = {"bye": ((123, 31, 162), (233, 30, 99)), "3": ((255, 87, 34), (233, 30, 99)),
+            "2": ((0, 188, 212), (63, 81, 181)), "1": ((156, 39, 176), (255, 64, 129)),
+            "hny": ((255, 64, 129), (255, 152, 0)), "wish": ((0, 191, 165), (41, 98, 255)),
+            "end": ((240, 50, 140), (110, 40, 200))}
+
+    def sky(key, t, n=110):
+        img = background(*look[key])
+        confetti(img, t, n)
+        return img
+
+    bye = cheer("Bye bye, twenty twenty-six!")
+
+    def goodbye(t):
+        img = sky("bye", t, 60)
+        k = ease(t / 0.4)
+        pop_text(img, W / 2, 640, "BYE BYE", int(110 * k) + 1, WHITE)
+        year(img, 880, 0)
+        pop_text(img, W / 2, 1130, "Thanks for a fun year!", 58, (255, 235, 59))
+        emoji(img, "👋", W / 2, 1380, 200 * ease((t - 0.3) / 0.35), 15 * math.sin(t * 9))
+        return img
+    r.voice(bye, 0.2)
+    r.sound(whoosh(), 0.1)
+    r.scene(secs(bye) + 0.6, goodbye, 0.9)
+
+    for n in ("3", "2", "1"):
+        v = cheer({"3": "Three!", "2": "Two!", "1": "One!"}[n])
+
+        def count(t, n=n):
+            img = sky(n, t, 70)
+            year(img, 300, 0, 150)
+            k = ease(t / 0.28)
+            d = ImageDraw.Draw(img)
+            rad = max(2, 330 * k)
+            d.ellipse([540 - rad, 960 - rad, 540 + rad, 960 + rad], fill=WHITE)
+            rr = rad * 0.86
+            d.ellipse([540 - rr, 960 - rr, 540 + rr, 960 + rr], fill=look[n][0])
+            pop_text(img, W / 2, 960, n, int(400 * k) + 1, (255, 235, 59))
+            return img
+        r.sound(0.5 * pop())
+        r.voice(v, 0.05)
+        r.scene(max(1.0, secs(v) + 0.2), count, 0.6)
+
+    hny = cheer("Happy New Year!")
+    bursts = [(0.45, 230, 380, 0), (0.7, 850, 330, 1), (1.0, 540, 1500, 2), (1.3, 190, 1250, 3),
+              (1.6, 890, 1300, 4), (1.9, 540, 280, 5), (2.3, 280, 620, 1), (2.6, 800, 680, 0), (2.9, 540, 1650, 3)]
+
+    def reveal(t):
+        img = sky("hny", t, 140)
+        balloons(img, t, start=0.4)
+        sparks(img, t, bursts)
+        year(img, 980, min(1, t / 0.55), 300)
+        k = ease((t - 0.45) / 0.4)
+        if k > 0:
+            pop_text(img, W / 2, 690, "HAPPY NEW YEAR", int(118 * k) + 1, WHITE)
+            pop_text(img, W / 2, 1250, "from Puzzle Twister", int(60 * k) + 1, (255, 235, 59))
+            emoji(img, "🥳", 200, 1450, 170 * k, 10 * math.sin(t * 5))
+            emoji(img, "🎉", 880, 1450, 170 * k, -10 * math.sin(t * 5))
+        return img
+    r.sound(ding(), 0.5)
+    for t0, *_ in bursts:
+        r.sound(pop(), t0)
+    r.voice(hny, 0.55)
+    r.cover = reveal
+    r.scene(max(3.5, 0.55 + secs(hny) + 0.9), reveal, 0.85)
+
+    wishes = [("😊", "Happiness", "every single day", (255, 64, 129)),
+              ("💪", "Good health", "for you and your family", (255, 152, 0)),
+              ("🌟", "Success", "in everything you try", (124, 77, 255)),
+              ("🧠", "A sharp mind", "ready for every challenge", (0, 150, 136))]
+    v = cheer("Wishing you lots of happiness, good health, and success in twenty twenty-seven!")
+
+    def wish(t):
+        img = sky("wish", t, 80)
+        pop_text(img, W / 2, 280, "WISHING YOU", 70, WHITE)
+        pop_text(img, W / 2, 395, "IN 2027", 100, (255, 235, 59))
+        for i, (e, a, b, col) in enumerate(wishes):
+            kk = min(1, max(0, (t - 0.35 * i) / 0.3))
+            if kk <= 0:
+                continue
+            y, dx = 560 + i * 250, int(800 * (1 - kk) ** 2) * (1 if i % 2 else -1)
+            g = 8 * ease(kk) if kk < 1 else 0
+            box(img, (90 + dx - g, y - g, 990 + dx + g, y + 210 + g), 44, col)
+            ImageDraw.Draw(img).ellipse([140 + dx, y + 35, 280 + dx, y + 175], fill=WHITE)
+            emoji(img, e, 210 + dx, y + 105, 110)
+            d = ImageDraw.Draw(img)
+            d.text((320 + dx, y + 36), a, font=R.font(R.BOLD, 66), fill=WHITE)
+            d.text((322 + dx, y + 124), b, font=R.font(R.SEMI, 40), fill=mix_col(WHITE, col, 0.15))
+        return img
+    r.sound(whoosh())
+    for i in range(4):
+        r.sound(0.6 * pop(), 0.35 * i + 0.1)
+    r.voice(v, 0.3)
+    r.scene(max(4.4, 0.3 + secs(v) + 0.6), wish, 0.95)
+
+    end = cheer("Thank you for puzzling with us! Comment your wish for twenty twenty-seven!")
+    show = [(0.3 + 0.7 * j, 180 + (j * 370) % 720, 170 + (j * 170) % 260, j) for j in range(12)]
+
+    def outro(t):
+        img = sky("end", t, 120)
+        balloons(img, t, seed=4, n=6)
+        sparks(img, t, show)
+        k = ease(t / 0.35)
+        pop_text(img, W / 2, 620, "THANK YOU", int(120 * k) + 1, WHITE)
+        pop_text(img, W / 2, 745, "for puzzling with us!", 58, (255, 235, 59))
+        box(img, (110, 880, 970, 1300), 54, WHITE)
+        text(img, W / 2, 975, "What's your wish", 64, INK)
+        text(img, W / 2, 1065, "for 2027?", 84, (233, 30, 99))
+        emoji(img, "👇", W / 2, 1200, 110 + 8 * math.sin(t * 6))
+        pop_text(img, W / 2, 1420, "Send this to someone you love", 48, WHITE)
+        return img
+    ending(r, end, outro, 1600, voice=cheer)
+    return r
+
+
+WISHES = {"newyear": newyear_wish}
+
+
+MAKE = {"wish": lambda p: WISHES[p["set"]](p), "quiz_flags": flags, "quiz_higher": higher, "quiz_missing": missing,
         "quiz_facts": lambda p: facts(p["set"], T.file_stem(p)), "quiz_words": lambda p: unscramble(p["set"], T.file_stem(p))}
 
 
@@ -792,10 +1046,13 @@ def build(data, p, stills_only=False):
     r.render(stills_only)
     # cover: the opening screen once everything has popped in, with the puzzle number
     dur, draw = r.scenes[0]
-    img = draw(dur)
-    by = 1800 if p["kind"] == "quiz_facts" else 1622     # fact tables fill the middle of the screen
-    box(img, (W / 2 - 110, by - 42, W / 2 + 110, by + 43), 42, WHITE, shadow=False)
-    text(img, W / 2, by, f"#{p['id']}", 48, INK)
+    if getattr(r, "cover", None):                        # wishes choose their own cover, with no number
+        img = r.cover(2.4)
+    else:
+        img = draw(dur)
+        by = 1800 if p["kind"] == "quiz_facts" else 1622     # fact tables fill the middle of the screen
+        box(img, (W / 2 - 110, by - 42, W / 2 + 110, by + 43), 42, WHITE, shadow=False)
+        text(img, W / 2, by, f"#{p['id']}", 48, INK)
     img.save(os.path.join(OUT, r.name + "_cover.jpg"), "JPEG", quality=90)
     with open(os.path.join(OUT, r.name + ".txt"), "w", encoding="utf-8") as f:
         f.write(T.caption(data, p) + "\n")

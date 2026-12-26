@@ -71,6 +71,7 @@ Captions use at most 5 hashtags (Instagram's current limit) and put the search k
 - **New types, 23-28 Dec:** fact tables (12 clues, answers revealed one by one) and unscramble the words (5 rounds,
   picture clue halfway), one a day, alternating 8:47 pm and 5:47 pm. Sets are in `quiz_bank.py` (`FACT_SETS`, `WORD_SETS`);
   add new sets there and point posts at them with `"set"`.
+- **Festive wishes:** slot 4 at 10:00 am, only on days that have one (`"kind": "wish"`, drawn in `quiz.py`). First: New Year, 1 Jan 2027 (day 38).
 - `quiz.py` draws the quiz reels (30 fps animation); `quiz_bank.py` holds their flags, country figures (World Bank) and memory items; flag images are in `flags/`.
 - `trend.py` renders each reel (title, 10 s countdown with timer bar, end card), cover and caption into `trend/` on Pages.
 - `post_trend.py` + **Post trend puzzle** workflow post them, retrying every 10 minutes for about 80 minutes after each slot.

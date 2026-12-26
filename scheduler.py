@@ -5,6 +5,7 @@ checks every 5 minutes what is due (times in IST):
   trend slot 1   12:47 - 17:00   python post_trend.py --slot 1
   trend slot 2   17:47 - 20:30   python post_trend.py --slot 2
   trend slot 3   20:47 - 23:59   python post_trend.py --slot 3
+  wish           10:00 - 12:00   python post_trend.py --slot 4   (only days with a wish, e.g. 1 Jan)
   token check    05:47 - 07:30   (once a day)
   planner        00:30 - 05:00   python gen_trends.py, commit, start "Build reels" (once a day)
 
@@ -24,6 +25,7 @@ JOBS = [  # (key, start hh:mm, end hh:mm, command)
     ("trend-1", (12, 47), (17, 0), [sys.executable, "post_trend.py", "--slot", "1"]),
     ("trend-2", (17, 47), (20, 30), [sys.executable, "post_trend.py", "--slot", "2"]),
     ("trend-3", (20, 47), (23, 59), [sys.executable, "post_trend.py", "--slot", "3"]),
+    ("wish", (10, 0), (12, 0), [sys.executable, "post_trend.py", "--slot", "4"]),  # "No trend post" on other days
 ]
 OK_MARKERS = ("Published!", "Already posted", "No post scheduled", "No trend post")
 
